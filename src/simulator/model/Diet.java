@@ -1,0 +1,6 @@
+enum Diet {
+    HERBIVORE,
+    CARNIVORE
+}
+
+
