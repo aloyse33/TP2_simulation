@@ -1,3 +1,8 @@
+package simulator.model;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 public class Animal implements Entity,AnimalInfo{
 
     protected String geneticCode;
@@ -40,7 +45,7 @@ public class Animal implements Entity,AnimalInfo{
         }
         this.mateStrategy = mateStrategy;
 
-        this.state = AnimalState.NORMAL;
+        this.state = State.NORMAL;
         this.energy = 100.0;
         this.desire = 0.0;
         this.dest = null;
@@ -54,7 +59,7 @@ public class Animal implements Entity,AnimalInfo{
         this.mateTarget = null;
         this.baby = null;
         this.regionMngr = null;
-        this.state = AnimalState.NORMAL;
+        this.state = State.NORMAL;
         this.desire = 0.0;
         this.geneticCode = p1.geneticCode;
         this.diet = p1.diet;

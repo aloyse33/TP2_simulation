@@ -1,3 +1,5 @@
+package simulator.model;
+
 public interface AnimalInfo extends JSONable { // Note that it extends JSONable
     public State getState();
     public Vector2D getPosition();
