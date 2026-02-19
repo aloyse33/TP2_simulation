@@ -2,8 +2,19 @@ package simulator.model;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import simulator.misc.Vector2D;
+import simulator.misc.Utils;
 
-public class Animal implements Entity,AnimalInfo{
+public abstract class Animal implements Entity,AnimalInfo{
+
+    // Constants
+    final static double INIT_ENERGY = 100.0;
+    final static double MUTATION_TOLERANCE = 0.2;
+    final static double NEARBY_FACTOR = 60.0;
+    final static double COLLISION_RANGE = 8;
+    final static double HUNGER_DECAY_EXP_FACTOR = 0.007;
+    final static double MAX_ENERGY = 100.0;
+    final static double MAX_DESIRE = 100.0;
 
     protected String geneticCode;
     protected Diet diet;
@@ -27,9 +38,11 @@ public class Animal implements Entity,AnimalInfo{
         this.geneticCode = geneticCode;
 
         this.diet = diet;
+        this.regionMngr = null;
+
 
         if(pos == null){
-            this.pos = init();
+            this.pos = init(regionMngr);
         }else{
             this.pos = pos;
         }
@@ -51,7 +64,6 @@ public class Animal implements Entity,AnimalInfo{
         this.dest = null;
         this.mateTarget = null;
         this.baby = null;
-        this.regionMngr = null;
     }
 
     protected Animal(Animal p1, Animal p2) {
@@ -65,62 +77,59 @@ public class Animal implements Entity,AnimalInfo{
         this.diet = p1.diet;
         this.mateStrategy = p2.mateStrategy;
         this.energy = (p1.energy + p2.energy) / 2;
-        this.pos = p1.getPosition().plus(Vector2D.get_ramdom_vector(-1,1).scale(60.0*(Utils.RAND.nextGaussian()+1)));
+        this.pos = p1.getPosition().plus(Vector2D.get_random_vector(-1,1).scale(60.0*(Utils.RAND.nextGaussian()+1)));
         this.sightRange = Utils.getRandomizedParameter((p1.getSightRange() + p2.getSightRange())/2,0.2);
         this.speed = Utils.getRandomizedParameter((p1.getSpeed() + p2.getSpeed())/2,0.2);
 
     }
 
     @Override
-    public void update(double dt);
-
-    @Override
-    public State getState(Animal p){
-        return p.State;
+    public State getState(){
+        return this.state;
     }
 
     @Override
-    public Vector2D getPosition(Animal p){
-        return p.pos;
+    public Vector2D getPosition(){
+        return this.pos;
     }
 
     @Override
-    public String getGeneticCode(Animal p){
-        return p.geneticCode;
+    public String getGeneticCode(){
+        return this.geneticCode;
     }
 
     @Override
-    public Diet getDiet(Animal p){
-        return p.diet;
+    public Diet getDiet(){
+        return this.diet;
     }
 
     @Override
-    public double getSpeed(Animal p){
-        return p.speed;
+    public double getSpeed(){
+        return this.speed;
     }
 
     @Override
-    public double getSightRange(Animal p){
-        return p.sightRange;
+    public double getSightRange(){
+        return this.sightRange;
     }
 
     @Override
-    public double getEnergy(Animal p){
-        return p.energy;
+    public double getEnergy(){
+        return this.energy;
     }
 
     @Override
-    public double getAge(Animal p){
-        return p.age;
+    public double getAge(){
+        return this.age;
     }
 
     @Override
-    public Vector2D getDestination(Animal p){
-        return p.dest;
+    public Vector2D getDestination(){
+        return this.dest;
     }
 
     @Override
-    public boolean isPregnant(Animal p){
+    public boolean isPregnant(){
         return (baby != null);
     }
 
@@ -159,7 +168,7 @@ public class Animal implements Entity,AnimalInfo{
         this.state = state;
         switch(state){
             case NORMAL:
-                setNormalStateAction());
+                setNormalStateAction();
                 break;
             case MATE:
                 setMateStateAction();
@@ -197,3 +206,4 @@ public class Animal implements Entity,AnimalInfo{
 
         return js;
     }
+}
