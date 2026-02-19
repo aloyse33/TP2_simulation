@@ -1,5 +1,10 @@
 package simulator.model;
 
+import simulator.misc.Utils;
+import simulator.misc.Vector2D;
+
+import java.util.List;
+
 public class Wolf extends Animal {
 
     protected Animal huntTarget;
@@ -8,9 +13,9 @@ public class Wolf extends Animal {
     public Wolf(
         SelectionStrategy mateStrategy,
         SelectionStrategy huntingStrategy,
-        Vector2 pos
+        Vector2D pos
     ) {
-        super("Wolf", CARNIVORE, 50.0, 60.0, mateStrategy, pos);
+        super("Wolf", Diet.CARNIVORE, 50.0, 60.0, mateStrategy, pos);
         this.huntingStrategy = huntingStrategy;
         huntTarget = null;
     }
@@ -21,7 +26,7 @@ public class Wolf extends Animal {
         huntTarget = null;
     }
 
-    private void Addenergy(double n) {
+    private void Addenergy(double n, double dt) {
         energy += n * dt;
         if (energy < 0) {
             energy = 0;
@@ -31,7 +36,7 @@ public class Wolf extends Animal {
         }
     }
 
-    private void Adddesire(double n) {
+    private void Adddesire(double n, double dt) {
         desire += n * dt;
         if (desire < 0) {
             desire = 0;
@@ -63,10 +68,10 @@ public class Wolf extends Animal {
         Addage(dt);
 
         //Set the energy
-        Addenergy(-18.0);
+        Addenergy(-18.0, dt);
 
         //Set the desire
-        Adddesire(30.0);
+        Adddesire(30.0, dt);
 
         if (energy < 50.0) {
             setState(State.HUNGER);
@@ -108,10 +113,10 @@ public class Wolf extends Animal {
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0);
+            Addenergy(-18.0, dt);
 
             //Set the desire
-            Adddesire(30.0);
+            Adddesire(30.0, dt);
         } else {
             dest = mateTarget.getPosition();
             //Set the position
@@ -121,18 +126,18 @@ public class Wolf extends Animal {
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0 * 1.2);
+            Addenergy(-18.0 * 1.2, dt);
 
             //Set the desire
-            Adddesire(30.0);
+            Adddesire(30.0, dt);
 
             if (pos.distanceTo(mateTarget.getPosition()) < 8.0) {
                 desire = 0.0;
                 mateTarget.Setdesire(0.0);
-                if (!mateTarget.isPregnant(this)) {
+                if (!mateTarget.isPregnant()) {
                     if (Utils.RAND.nextDouble() < 0.75) {
                         baby = new Wolf(this, mateTarget);
-                        Addenergy(-10.0);
+                        Addenergy(-10.0, dt);
                         mateTarget = null;
                     }
                 }
@@ -173,15 +178,15 @@ public class Wolf extends Animal {
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0 * 1.2);
+            Addenergy(-18.0 * 1.2, dt);
 
             //Set the desire
-            Adddesire(30.0);
+            Adddesire(30.0, dt);
 
             if (pos.distanceTo(huntTarget.getPosition()) < 8.0) {
-                huntTarget.setState(DEAD);
+                huntTarget.setState(State.DEAD);
                 huntTarget = null;
-                Addenergy(50.0);
+                Addenergy(50.0, dt);
             }
         }
 
@@ -211,7 +216,7 @@ public class Wolf extends Animal {
                     throw new IllegalArgumentException(
                         " A Wolf cannot be in danger"
                     );
-                    break;
+
             }
         }
     }
