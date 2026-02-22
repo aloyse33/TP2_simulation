@@ -1,11 +1,25 @@
 package simulator.model;
 
+import java.util.List;
 import simulator.misc.Utils;
 import simulator.misc.Vector2D;
 
-import java.util.List;
-
 public class Wolf extends Animal {
+
+    //constant
+    static final String WOLF_GENETIC_CODE = "Wolf";
+    static final double INIT_SIGHT_WOLF = 50;
+    static final double INIT_SPEED_WOLF = 60;
+    static final double BOOST_FACTOR_WOLF = 3.0;
+    static final double MAX_AGE_WOLF = 14.0;
+    static final double FOOD_THRSHOLD_WOLF = 50.0;
+    static final double FOOD_DROP_BOOST_FACTOR_WOLF = 1.2;
+    static final double FOOD_DROP_RATE_WOLF = 18.0;
+    static final double FOOD_DROP_DESIRE_WOLF = 10.0;
+    static final double FOOD_EAT_VALUE_WOLF = 50.0;
+    static final double DESIRE_THRESHOLD_WOLF = 65.0;
+    static final double DESIRE_INCREASE_RATE_WOLF = 30.0;
+    static final double PREGNANT_PROBABILITY_WOLF = 0.75;
 
     protected Animal huntTarget;
     protected SelectionStrategy huntingStrategy;
@@ -15,7 +29,14 @@ public class Wolf extends Animal {
         SelectionStrategy huntingStrategy,
         Vector2D pos
     ) {
-        super("Wolf", Diet.CARNIVORE, 50.0, 60.0, mateStrategy, pos);
+        super(
+            WOLF_GENETIC_CODE,
+            Diet.CARNIVORE,
+            INIT_SIGHT_WOLF,
+            INIT_SPEED_WOLF,
+            mateStrategy,
+            pos
+        );
         this.huntingStrategy = huntingStrategy;
         huntTarget = null;
     }
@@ -54,6 +75,13 @@ public class Wolf extends Animal {
         desire = n;
     }
 
+    private void doDeathAction(double dt) {
+        if (age > MAX_AGE_WOLF) {
+            setState(State.DEAD);
+            setDeathStateAction();
+        }
+    }
+
     private void doNormalAction(double dt) {
         if (pos.distanceTo(dest) < 8.0) {
             dest = new Vector2D(
@@ -68,14 +96,14 @@ public class Wolf extends Animal {
         Addage(dt);
 
         //Set the energy
-        Addenergy(-18.0, dt);
+        Addenergy(-FOOD_DROP_RATE_WOLF, dt);
 
         //Set the desire
-        Adddesire(30.0, dt);
+        Adddesire(DESIRE_INCREASE_RATE_WOLF, dt);
 
         if (energy < 50.0) {
             setState(State.HUNGER);
-        } else if (desire > 65.0) {
+        } else if (desire > DESIRE_THRESHOLD_WOLF) {
             setState(State.MATE);
         } else {
             setState(State.NORMAL);
@@ -94,7 +122,7 @@ public class Wolf extends Animal {
             List<Animal> candidate = regionMngr.getAnimalsInRange(
                 this,
                 animal ->
-                    animal.getGeneticCode().equals("Wolf") &&
+                    animal.getGeneticCode().equals(WOLF_GENETIC_CODE) &&
                     animal.getState() != State.DEAD
             );
             mateTarget = mateStrategy.select(candidate);
@@ -113,31 +141,36 @@ public class Wolf extends Animal {
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0, dt);
+            Addenergy(-FOOD_DROP_RATE_WOLF, dt);
 
             //Set the desire
-            Adddesire(30.0, dt);
+            Adddesire(DESIRE_INCREASE_RATE_WOLF, dt);
         } else {
             dest = mateTarget.getPosition();
             //Set the position
-            move(3.0 * speed * dt * Math.exp((energy - 100.0) * 0.007));
+            move(
+                BOOST_FACTOR_WOLF *
+                    speed *
+                    dt *
+                    Math.exp((energy - 100.0) * 0.007)
+            );
 
             //Set the age
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0 * 1.2, dt);
+            Addenergy(-FOOD_DROP_RATE_WOLF * FOOD_DROP_BOOST_FACTOR_WOLF, dt);
 
             //Set the desire
-            Adddesire(30.0, dt);
+            Adddesire(DESIRE_INCREASE_RATE_WOLF, dt);
 
             if (pos.distanceTo(mateTarget.getPosition()) < 8.0) {
                 desire = 0.0;
                 mateTarget.Setdesire(0.0);
                 if (!mateTarget.isPregnant()) {
-                    if (Utils.RAND.nextDouble() < 0.75) {
+                    if (Utils.RAND.nextDouble() < PREGNANT_PROBABILITY_WOLF) {
                         baby = new Wolf(this, mateTarget);
-                        Addenergy(-10.0, dt);
+                        Addenergy(-FOOD_DROP_DESIRE_WOLF, dt);
                         mateTarget = null;
                     }
                 }
@@ -145,7 +178,7 @@ public class Wolf extends Animal {
         }
         if (energy < 50.0) {
             setState(State.HUNGER);
-        } else if (desire < 65.0) {
+        } else if (desire < DESIRE_THRESHOLD_WOLF) {
             setState(State.NORMAL);
         }
     }
@@ -173,26 +206,31 @@ public class Wolf extends Animal {
             //Set the new destination as the huntTarget's position
             dest = huntTarget.getPosition();
             //Set the position
-            move(3.0 * speed * dt * Math.exp((energy - 100.0) * 0.007));
+            move(
+                BOOST_FACTOR_WOLF *
+                    speed *
+                    dt *
+                    Math.exp((energy - 100.0) * 0.007)
+            );
             //Set the age
             Addage(dt);
 
             //Set the energy
-            Addenergy(-18.0 * 1.2, dt);
+            Addenergy(-FOOD_DROP_RATE_WOLF * FOOD_DROP_BOOST_FACTOR_WOLF, dt);
 
             //Set the desire
-            Adddesire(30.0, dt);
+            Adddesire(DESIRE_INCREASE_RATE_WOLF, dt);
 
             if (pos.distanceTo(huntTarget.getPosition()) < 8.0) {
                 huntTarget.setState(State.DEAD);
                 huntTarget = null;
-                Addenergy(50.0, dt);
+                Addenergy(FOOD_EAT_VALUE_WOLF, dt);
             }
         }
 
         if (energy < 50.0) {
             setState(State.HUNGER);
-        } else if (desire > 65.0) {
+        } else if (desire > DESIRE_THRESHOLD_WOLF) {
             setState(State.MATE);
         } else {
             setState(State.NORMAL);
@@ -201,6 +239,7 @@ public class Wolf extends Animal {
 
     @Override
     public void update(double dt) {
+        doDeathAction(dt);
         if (state != State.DEAD) {
             switch (state) {
                 case NORMAL:
@@ -216,7 +255,6 @@ public class Wolf extends Animal {
                     throw new IllegalArgumentException(
                         " A Wolf cannot be in danger"
                     );
-
             }
         }
     }
@@ -234,6 +272,12 @@ public class Wolf extends Animal {
 
     @Override
     public void setHungerStateAction() {
+        mateTarget = null;
+    }
+
+    @Override
+    public void setDeathStateAction() {
+        huntTarget = null;
         mateTarget = null;
     }
 }
