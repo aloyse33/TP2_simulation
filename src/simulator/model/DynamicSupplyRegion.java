@@ -4,6 +4,12 @@ import simulator.misc.Utils;
 
 public class DynamicSupplyRegion extends Region {
 
+    static final double FOOD_EAT_RATE_HERBS = 60.0;
+    static final double FOOD_SHORTAGE_TH_HERBS = 5.0;
+    static final double FOOD_SHORTAGE_EXP_HERBS = 2.0;
+    static final double INIT_FOOD = 100.0;
+    static final double FACTOR = 2.0;
+
     private double food;
     private double growthFactor;
 
@@ -28,7 +34,12 @@ public class DynamicSupplyRegion extends Region {
             double n = this.nb_herbivores();
             double herbivors_food = Math.min(
                 food,
-                60.0 * Math.exp(-Math.max(0, n - 5.0) * 2.0) * dt
+                FOOD_EAT_RATE_HERBS *
+                    Math.exp(
+                        -Math.max(0, n - FOOD_SHORTAGE_TH_HERBS) *
+                            FOOD_SHORTAGE_EXP_HERBS
+                    ) *
+                    dt
             );
             food -= herbivors_food;
             return herbivors_food;
