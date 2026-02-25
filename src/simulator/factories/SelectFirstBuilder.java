@@ -1,0 +1,15 @@
+package simulator.factories;
+
+import org.json.JSONObject;
+
+public class SelectFirstBuilder extends Builder<SelectionStrategy> {
+
+    public SelectFirstBuilder() {
+        super("first","Take the first animal in the list")
+    }
+
+    @Override
+    public SelectionStrategy createInstance(JSONObject data) {
+        return new SelectFirst();
+    }
+}
