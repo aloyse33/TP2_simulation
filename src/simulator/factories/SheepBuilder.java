@@ -2,17 +2,18 @@ package simulator.factories;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import simulator.misc.Utils;
 import simulator.model.Animal;
 import simulator.model.Sheep;
 import simulator.model.SelectionStrategy;
-import simulator.util.Vector2D;
+import simulator.misc.Vector2D;
 
 public class SheepBuilder extends Builder<Animal> {
 
     Factory<SelectionStrategy> strategyFactory;
 
     public SheepBuilder(Factory<SelectionStrategy> strategyFactory) {
-        super("sheep","Create a sheep")
+        super("sheep","Create a sheep");
         this.strategyFactory = strategyFactory;
     }
 
@@ -29,7 +30,7 @@ public class SheepBuilder extends Builder<Animal> {
 
     @Override
     public Animal createInstance(JSONObject data) {
-        SelectionStrategy mate = new sumulator.model.SelectFirst();
+        SelectionStrategy mate = new simulator.model.SelectFirst();
         if(data.has("mate_strategy")){
             mate = strategyFactory.createInstance(data.getJSONObject("mate_strategy"));
         }

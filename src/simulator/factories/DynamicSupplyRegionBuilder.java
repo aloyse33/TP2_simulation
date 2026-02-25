@@ -2,12 +2,14 @@ package simulator.factories;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import simulator.model.DynamicSupplyRegion;
+import simulator.model.Region;
 
 
 public class DynamicSupplyRegionBuilder extends Builder<Region> {
 
     public DynamicSupplyRegionBuilder() {
-        super("dynamic","Create a dynamic region")
+        super("dynamic","Create a dynamic region");
     }
 
     @Override
