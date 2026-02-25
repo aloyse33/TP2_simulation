@@ -38,6 +38,7 @@ public class Sheep extends Animal {
 
         switch (state) {
             case NORMAL:
+                doNormalAction(dt, 20, 40);
                 break;
             case DANGER:
                 break;
@@ -49,16 +50,7 @@ public class Sheep extends Animal {
                 break;
         }
 
-        double x = pos.getX();
-        double y = pos.getY();
-
-        while (x >= width) x = (x - width);
-        while (x < 0) x = (x + width);
-        while (y >= height) y = (y - height);
-        while (y < 0) y = (y + height);
-
-
-        pos = new Vector2D(x,y);
+        adjustPosition();
 
 
 
@@ -75,6 +67,19 @@ public class Sheep extends Animal {
                 energy = 0.0;
             }
         }
+    }
+
+    private void adjustPosition() {
+        double x = pos.getX();
+        double y = pos.getY();
+
+        while (x >= width) x = (x - width);
+        while (x < 0) x = (x + width);
+        while (y >= height) y = (y - height);
+        while (y < 0) y = (y + height);
+
+
+        pos = new Vector2D(x,y);
     }
 
 
