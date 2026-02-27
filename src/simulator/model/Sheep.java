@@ -1,6 +1,9 @@
 package simulator.model;
 
+import simulator.misc.Utils;
 import simulator.misc.Vector2D;
+
+import java.util.List;
 
 public class Sheep extends Animal {
     // Constants
@@ -32,55 +35,187 @@ public class Sheep extends Animal {
 
     @Override
     public void update(double dt) {
-        if (state == State.DEAD) {
-            return;
-        }
 
         switch (state) {
+            case DEAD:
+                return;
             case NORMAL:
-                doNormalAction(dt, 20, 40);
-                break;
-            case DANGER:
+                doNormalAction(dt, -FOOD_DROP_RATE_SHEEP, DESIRE_INCREASE_RATE_SHEEP);
+                normalStateChange();
                 break;
             case MATE:
+                doMateAction(dt);
+                break;
+            case DANGER:
+                doDangerAction(dt);
                 break;
             case HUNGER:
-                break;
-            case DEAD:
-                break;
+                throw new IllegalArgumentException(
+                        " A Sheep cannot be in hungry"
+                );
         }
 
-        adjustPosition();
+        doDeathAction(dt);
 
+        askForFood(dt);
 
+        }
 
-        if(energy <= 0.0 || age > MAX_AGE_SHEEP) {
+    private void doDeathAction(double dt){
+        if (age > MAX_AGE_SHEEP || energy <= 0){
             setState(State.DEAD);
-        }
 
-        if(state != State.DEAD){
-            energy += regionMngr.getFood(this, dt);
-            if(energy > MAX_ENERGY){
-                energy = MAX_ENERGY;
-            }
-            else if(energy < 0.0) {
-                energy = 0.0;
-            }
         }
     }
 
-    private void adjustPosition() {
-        double x = pos.getX();
-        double y = pos.getY();
 
-        while (x >= width) x = (x - width);
-        while (x < 0) x = (x + width);
-        while (y >= height) y = (y - height);
-        while (y < 0) y = (y + height);
+    private void doDangerAction(double dt) {
+        if(dangerSource != null && dangerSource.getState() == State.DEAD){
+            dangerSource = null;
+        }
+        if (dangerSource == null) {
+
+            doNormalAction(dt,
+                    -FOOD_DROP_RATE_SHEEP,
+                    DESIRE_INCREASE_RATE_SHEEP);
+
+        } else {
+            dest = pos.plus(pos.minus(dangerSource.getPosition()).direction());
+            move(BOOST_FACTOR_SHEEP * speed * dt *Math.exp((energy - MAX_ENERGY) * HUNGER_DECAY_EXP_FACTOR));
+
+        Addage(dt);
+        Addenergy(-FOOD_DROP_RATE_SHEEP * FOOD_DROP_BOOST_FACTOR_SHEEP, dt);
+        Adddesire(DESIRE_INCREASE_RATE_SHEEP, dt);
+        }
+
+        if (dangerSource == null ||
+            pos.distanceTo(dangerSource.getPosition()) > sightRange) {
+
+            List<Animal> candidate = regionMngr.getAnimalsInRange(this, animal -> animal.getDiet() == Diet.CARNIVORE &&
+                                        animal.getState() != State.DEAD);
+
+            dangerSource = dangerStrategy.select(this, candidate);
+
+            if(dangerSource == null) {
+                if (desire < DESIRE_THRESHOLD_SHEEP){
+                    setState(State.NORMAL);
+                }
+                else{
+                    setState(State.MATE);
+                }
+            }
+    }}
 
 
-        pos = new Vector2D(x,y);
+    private void doMateAction(double dt) {
+
+        if (
+                mateTarget != null &&
+                        (mateTarget.getState() == State.DEAD ||
+                                pos.distanceTo(mateTarget.getPosition()) > sightRange)
+        ) {
+            mateTarget = null;
+        }
+        if (mateTarget == null) {
+            List<Animal> candidate = regionMngr.getAnimalsInRange(
+                    this,
+                    animal ->
+                            animal.getGeneticCode().equals(SHEEP_GENETIC_CODE) && animal.getState() != State.DEAD
+            );
+            mateTarget = mateStrategy.select(this, candidate);
+        }
+        if (mateTarget == null) {
+            if (pos.distanceTo(dest) < COLLISION_RANGE) {
+                dest = new Vector2D(
+                        Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
+                        Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
+                );
+            }
+
+            //Set the position
+            move(speed * dt * Math.exp((energy - MAX_ENERGY) * HUNGER_DECAY_EXP_FACTOR));
+            //Set the age
+            Addage(dt);
+
+            //Set the energy
+            Addenergy(-FOOD_DROP_RATE_SHEEP, dt);
+
+            //Set the desire
+            Adddesire(DESIRE_INCREASE_RATE_SHEEP, dt);
+        } else {
+            dest = mateTarget.getPosition();
+            //Set the position
+            move(BOOST_FACTOR_SHEEP * speed * dt * Math.exp((energy - MAX_ENERGY) * HUNGER_DECAY_EXP_FACTOR));
+
+            //Set the age
+            Addage(dt);
+
+            //Set the energy
+            Addenergy(-FOOD_DROP_RATE_SHEEP * FOOD_DROP_BOOST_FACTOR_SHEEP, dt);
+
+            //Set the desire
+            Adddesire(DESIRE_INCREASE_RATE_SHEEP, dt);
+
+            if (pos.distanceTo(mateTarget.getPosition()) < 8.0) {
+                desire = 0.0;
+                mateTarget.Setdesire(0.0);
+                if (!mateTarget.isPregnant()) {
+                    if (Utils.RAND.nextDouble() < 0.9) {
+                        baby = new Sheep(this, mateTarget);
+                        mateTarget = null;
+                    }
+                }
+            }
+        }
+        if (dangerSource != null) {
+            setState(State.DANGER);
+        }
+        else if (desire < 65.0) {
+            setState(State.NORMAL);
+        }
     }
 
+    private void normalStateChange() {
+
+        List<Animal> candidate = regionMngr.getAnimalsInRange(
+                this,
+                animal -> animal.getDiet() == Diet.CARNIVORE &&
+                        animal.getState() != State.DEAD
+        );
+
+        dangerSource = dangerStrategy.select(this, candidate);
+
+        if (dangerSource != null) {
+            setState(State.DANGER);
+        }
+        else if (desire > DESIRE_THRESHOLD_SHEEP) {
+            setState(State.MATE);
+        }
+    }
+
+    @Override
+    protected void setNormalStateAction() {
+        mateTarget = null;
+        dangerSource = null;
+    }
+
+    @Override
+    protected void setMateStateAction() {
+        dangerSource = null;
+    }
+
+    @Override
+    protected void setHungerStateAction() {}
+
+    @Override
+    protected void setDangerStateAction() {
+        mateTarget = null;
+    }
+
+    @Override
+    protected void setDeathStateAction() {
+        mateTarget = null;
+        dangerSource = null;
+    }
 
 }

@@ -47,62 +47,6 @@ public class Wolf extends Animal {
         huntTarget = null;
     }
 
-    private void Addenergy(double n, double dt) {
-        energy += n * dt;
-        if (energy < 0) {
-            energy = 0;
-        }
-        if (energy > 100) {
-            energy = 100;
-        }
-    }
-
-    private void Adddesire(double n, double dt) {
-        desire += n * dt;
-        if (desire < 0) {
-            desire = 0;
-        }
-        if (desire > 100) {
-            desire = 100;
-        }
-    }
-
-    private void Addage(double age) {
-        this.age += age;
-    }
-
-    private void Setdesire(double n) {
-        desire = n;
-    }
-
-    private void doNormalAction(double dt) {
-        if (pos.distanceTo(dest) < 8.0) {
-            dest = new Vector2D(
-                Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
-                Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
-            );
-        }
-
-        //Set the position
-        move(speed * dt * Math.exp((energy - 100.0) * 0.007));
-        //Set the age
-        Addage(dt);
-
-        //Set the energy
-        Addenergy(-18.0, dt);
-
-        //Set the desire
-        Adddesire(30.0, dt);
-
-        if (energy < 50.0) {
-            setState(State.HUNGER);
-        } else if (desire > 65.0) {
-            setState(State.MATE);
-        } else {
-            setState(State.NORMAL);
-        }
-    }
-
     private void doMateAction(double dt) {
         if (
             mateTarget != null &&
@@ -115,10 +59,10 @@ public class Wolf extends Animal {
             List<Animal> candidate = regionMngr.getAnimalsInRange(
                 this,
                 animal ->
-                    animal.getGeneticCode().equals("Wolf") &&
+                    animal.getGeneticCode().equals(WOLF_GENETIC_CODE) &&
                     animal.getState() != State.DEAD
             );
-            mateTarget = mateStrategy.select(candidate);
+            mateTarget = mateStrategy.select(this, candidate);
         }
         if (mateTarget == null) {
             if (pos.distanceTo(dest) < 8.0) {
@@ -184,7 +128,7 @@ public class Wolf extends Animal {
                     animal.getGeneticCode().equals("Sheep") &&
                     animal.getState() != State.DEAD
             );
-            huntTarget = huntingStrategy.select(candidate);
+            huntTarget = huntingStrategy.select(this, candidate);
         }
 
         //Set the position
@@ -218,7 +162,24 @@ public class Wolf extends Animal {
 
         if (energy < 50.0) {
             setState(State.HUNGER);
-        } else if (desire > DESIRE_THRESHOLD_WOLF) {
+        } else if (desire < DESIRE_THRESHOLD_WOLF) {
+            setState(State.NORMAL);
+        } else {
+            setState(State.MATE);
+        }
+    }
+
+    private void doDeathAction(double dt){
+        if (age > MAX_AGE_WOLF || energy <= 0){
+            setState(State.DEAD);
+
+        }
+    }
+
+    private void normalStateChange() {
+        if (energy < 50.0) {
+            setState(State.HUNGER);
+        } else if (desire > 65.0) {
             setState(State.MATE);
         } else {
             setState(State.NORMAL);
@@ -227,35 +188,33 @@ public class Wolf extends Animal {
 
     @Override
     public void update(double dt) {
-        doDeathAction(dt);
-        if (state != State.DEAD) {
-            switch (state) {
-                case NORMAL:
-                    doNormalAction(dt, 18, 30);
 
-                    if (energy < 50.0) {
-                        setState(State.HUNGER);
-                    } else if (desire > 65.0) {
-                        setState(State.MATE);
-                    } else {
-                        setState(State.NORMAL);
-                    }
+        switch (state) {
+            case DEAD:
+                return;
+            case NORMAL:
+                doNormalAction(dt, -18, 30);
+                normalStateChange();
+                break;
+            case MATE:
+                doMateAction(dt);
+                break;
+            case HUNGER:
+                doHungerAction(dt);
+                break;
+            case DANGER:
+                throw new IllegalArgumentException(
+                    " A Wolf cannot be in danger"
+                );
 
-                    break;
-                case MATE:
-                    doMateAction(dt);
-                    break;
-                case HUNGER:
-                    doHungerAction(dt);
-                    break;
-                case DANGER:
-                    throw new IllegalArgumentException(
-                        " A Wolf cannot be in danger"
-                    );
-
-            }
         }
+
+        doDeathAction(dt);
+
+        askForFood(dt);
     }
+
+
 
     @Override
     public void setNormalStateAction() {
@@ -278,4 +237,9 @@ public class Wolf extends Animal {
         huntTarget = null;
         mateTarget = null;
     }
+
+    @Override
+    protected void setDangerStateAction() {
+    }
+
 }

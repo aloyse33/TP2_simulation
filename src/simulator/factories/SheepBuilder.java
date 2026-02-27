@@ -19,8 +19,8 @@ public class SheepBuilder extends Builder<Animal> {
 
     @Override
     public void fillInData(JSONObject o) {
-        o.put("mate_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)")
-        o.put("danger_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)")
+        o.put("mate_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)");
+        o.put("danger_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)");
 
         JSONObject pos = new JSONObject();
         pos.put("x_range","double, double :(the x range of the sheep)");

@@ -141,10 +141,10 @@ public abstract class Animal implements Entity,AnimalInfo{
         if (pos == null){
             pos = new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
         }else{
-            while(pos.getX() >= regionMngr.getWidth()) pos = pos.minus(Vector2D(regionMngr.getWidth(),0));
-            while(pos.getX() < 0) pos = pos.plus(Vector2D(regionMngr.getWidth(),0));
-            while(pos.getY() >=regionMngr.getHeight()) pos = pos.minus(Vector2D(0,regionMngr.getHeight()));
-            while(pos.getY() < 0) pos = pos.plus(Vector2D(0,regionMngr.getHeight()));
+            while(pos.getX() >= regionMngr.getWidth()) pos = pos.minus(new Vector2D(regionMngr.getWidth(),0));
+            while(pos.getX() < 0) pos = pos.plus(new Vector2D(regionMngr.getWidth(),0));
+            while(pos.getY() >=regionMngr.getHeight()) pos = pos.minus(new Vector2D(0,regionMngr.getHeight()));
+            while(pos.getY() < 0) pos = pos.plus(new Vector2D(0,regionMngr.getHeight()));
         }
 
         dest =  new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
@@ -164,7 +164,7 @@ public abstract class Animal implements Entity,AnimalInfo{
     abstract protected void setMateStateAction();
     abstract protected void setHungerStateAction();
     abstract protected void setDangerStateAction();
-    abstract protected void setDeadStateAction();
+    abstract protected void setDeathStateAction();
 
     protected void setState(State state){
         this.state = state;
@@ -182,7 +182,7 @@ public abstract class Animal implements Entity,AnimalInfo{
                 setDangerStateAction();
                 break;
             case DEAD:
-                setDeadStateAction();
+                setDeathStateAction();
                 break;
         }
     }
@@ -205,6 +205,11 @@ public abstract class Animal implements Entity,AnimalInfo{
 
         //Set the desire
         Adddesire(desire, dt);
+    }
+
+
+    protected void Setdesire(double n) {
+        desire = n;
     }
 
     protected void Addage(double age) {
@@ -231,71 +236,10 @@ public abstract class Animal implements Entity,AnimalInfo{
         }
     }
 
-    private void doMateAction(double dt, double energy, double desire, double subSpeed) {
-        if (
-                mateTarget != null &&
-                        (mateTarget.getState() == State.DEAD ||
-                                pos.distanceTo(mateTarget.getPosition()) > sightRange)
-        ) {
-            mateTarget = null;
-        }
-        if (mateTarget == null) {
-            List<Animal> candidate = regionMngr.getAnimalsInRange(
-                    this,
-                    animal ->
-                            animal.getGeneticCode().equals("Wolf") &&
-                                    animal.getState() != State.DEAD
-            );
-            mateTarget = mateStrategy.select(this, candidate);
-        }
-        if (mateTarget == null) {
-            if (pos.distanceTo(dest) < 8.0) {
-                dest = new Vector2D(
-                        Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
-                        Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
-                );
-            }
-
-            //Set the position
-            move(speed * dt * Math.exp((energy - 100.0) * 0.007));
-            //Set the age
-            Addage(dt);
-
-            //Set the energy
-            Addenergy(-18.0, dt);
-
-            //Set the desire
-            Adddesire(30.0, dt);
-        } else {
-            dest = mateTarget.getPosition();
-            //Set the position
-            move(3.0 * speed * dt * Math.exp((energy - 100.0) * 0.007));
-
-            //Set the age
-            Addage(dt);
-
-            //Set the energy
-            Addenergy(-18.0 * 1.2, dt);
-
-            //Set the desire
-            Adddesire(30.0, dt);
-
-            if (pos.distanceTo(mateTarget.getPosition()) < 8.0) {
-                desire = 0.0;
-                mateTarget.Setdesire(0.0);
-                if (!mateTarget.isPregnant()) {
-                    if (Utils.RAND.nextDouble() < 0.75) {
-                        baby = new Wolf(this, mateTarget);
-                        Addenergy(-10.0, dt);
-                        mateTarget = null;
-                    }
-                }
-            }
-        }
-        if (energy < 50.0) {
-            setState(State.HUNGER);
-        } else if (desire < 65.0) {
-            setState(State.NORMAL);
+    protected void askForFood(double dt) {
+        if (state != State.DEAD) {
+            energy += regionMngr.getFood(this, dt);
+            energy = Math.max(0.0, Math.min(MAX_ENERGY, energy));
         }
     }
 
