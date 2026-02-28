@@ -170,7 +170,7 @@ public class Wolf extends Animal {
     }
 
     private void doDeathAction(double dt){
-        if (age > MAX_AGE_WOLF || energy <= 0){
+        if (age > MAX_AGE_WOLF){
             setState(State.DEAD);
 
         }

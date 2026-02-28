@@ -62,7 +62,7 @@ public class Sheep extends Animal {
         }
 
     private void doDeathAction(double dt){
-        if (age > MAX_AGE_SHEEP || energy <= 0){
+        if (age > MAX_AGE_SHEEP){
             setState(State.DEAD);
 
         }
@@ -160,7 +160,7 @@ public class Sheep extends Animal {
                 desire = 0.0;
                 mateTarget.Setdesire(0.0);
                 if (!mateTarget.isPregnant()) {
-                    if (Utils.RAND.nextDouble() < 0.9) {
+                    if (Utils.RAND.nextDouble() < PREGNANT_PROBABILITY_SHEEP) {
                         baby = new Sheep(this, mateTarget);
                         mateTarget = null;
                     }
