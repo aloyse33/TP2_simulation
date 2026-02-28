@@ -34,10 +34,10 @@ public class Controller {
                 JSONObject region = regions.getJSONObject(k);
                 JSONArray row = region.getJSONArray("row");
                 JSONArray col = region.getJSONArray("col");
-                int rf = row.getInt(1);
-                int rt = row.getInt(2);
-                int cf = col.getInt(1);
-                int ct = row.getInt(2);
+                int rf = row.getInt(0);
+                int rt = row.getInt(1);
+                int cf = col.getInt(0);
+                int ct = row.getInt(1);
                 JSONObject o = region.getJSONObject("spec");
                 for (int i = rf; i <= rt; i++) {
                     for (int j = cf; j <= ct; j++) {
