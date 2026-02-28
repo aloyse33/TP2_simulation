@@ -44,8 +44,8 @@ public abstract class Animal implements Entity,AnimalInfo{
 
 
         if(pos == null){
-            // TODO
-            // this.pos = init(regionMngr);
+            this.pos = new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
+            init(regionMngr);
         }else{
             this.pos = pos;
         }

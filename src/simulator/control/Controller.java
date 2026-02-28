@@ -1,12 +1,16 @@
 package simulator.control;
 
+import java.io.OutputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import simulator.model.Region;
+import simulator.factories.*;
+import simulator.model.*;
+import simulator.view.SimpleObjectViewer;
 
 public class Controller {
 
@@ -26,14 +30,15 @@ public class Controller {
                 regionBuilders
             );
             JSONArray regions = data.getJSONArray("regions");
-            for (JSONObject region : regions) {
-                int rf = region.getJSONArray("rf").getInt(0);
-                int rt = region.getJSONArray("rt").getInt(1);
-                int cf = region.getJSONArray("cf").getInt(0);
-                int ct = region.getJSONArray("ct").getInt(1);
-                Region o = regionFactory.createInstance(
-                    region.getJSONObject("spec")
-                );
+            for (int k = 0; k < regions.length(); k++) {
+                JSONObject region = regions.getJSONObject(k);
+                JSONArray row = region.getJSONArray("row");
+                JSONArray col = region.getJSONArray("col");
+                int rf = row.getInt(1);
+                int rt = row.getInt(2);
+                int cf = col.getInt(1);
+                int ct = row.getInt(2);
+                JSONObject o = region.getJSONObject("spec");
                 for (int i = rf; i <= rt; i++) {
                     for (int j = cf; j <= ct; j++) {
                         sim.setRegion(i, j, o);
@@ -61,9 +66,10 @@ public class Controller {
         );
 
         JSONArray animals = data.getJSONArray("animals");
-        for (JSONObject a : animals) {
-            int n = a.getInt("amount");
-            Animal o = animalFactory.createInstance(a.getJSONObject("spec"));
+        for (int j = 0; j < animals.length(); j++) {
+            JSONObject animal = animals.getJSONObject(j);
+            int n = animal.getInt("amount");
+            JSONObject o = animal.getJSONObject("spec");
             for (int i = 0; i < n; i++) {
                 sim.addAnimal(o);
             }
@@ -96,7 +102,8 @@ public class Controller {
         }
         js.put("out", sim.asJSON());
         if (sv) view.close();
+        PrintStream p = new PrintStream(out);
+        p.println(js.toString());
     }
-    PrintStream p = new PrintStream(out);
-    p.println(js.toString());
+
 }

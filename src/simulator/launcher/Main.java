@@ -3,6 +3,9 @@ package simulator.launcher;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.CommandLineParser;
 import org.apache.commons.cli.DefaultParser;
@@ -13,7 +16,11 @@ import org.apache.commons.cli.ParseException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
+import simulator.factories.*;
 import simulator.misc.Utils;
+import simulator.model.Animal;
+import simulator.model.Region;
+import simulator.model.SelectionStrategy;
 
 public class Main {
 
@@ -169,6 +176,29 @@ public class Main {
 	}
 
 	private static void initFactories() {
+		List<Builder<Region>> regionBuilders = new ArrayList<>();
+		regionBuilders.add(new DefaultRegionBuilder());
+		regionBuilders.add(new DynamicSupplyRegionBuilder());
+		Factory<Region> regionFactory = new BuilderBasedFactory<Region>(
+				regionBuilders
+		);
+
+		List<Builder<SelectionStrategy>> selectionStrategyBuilders =
+				new ArrayList<>();
+		selectionStrategyBuilders.add(new SelectFirstBuilder());
+		selectionStrategyBuilders.add(new SelectClosestBuilder());
+		selectionStrategyBuilders.add(new SelectYoungestBuilder());
+		Factory<SelectionStrategy> selectionStrategyFactory =
+				new BuilderBasedFactory<SelectionStrategy>(
+						selectionStrategyBuilders
+				);
+
+		List<Builder<Animal>> animalBuilders = new ArrayList<>();
+		animalBuilders.add(new WolfBuilder(selectionStrategyFactory));
+		animalBuilders.add(new SheepBuilder(selectionStrategyFactory));
+		Factory<Animal> animalFactory = new BuilderBasedFactory<Animal>(
+				animalBuilders
+		);
 	}
 
 	private static JSONObject loadJSONFile(InputStream in) {
