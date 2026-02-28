@@ -1,5 +1,7 @@
 package simulator.factories;
 
+import org.json.JSONObject;
+
 public abstract class Builder<T> {
 
     private String typeTag;

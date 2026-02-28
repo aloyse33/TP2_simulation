@@ -2,24 +2,25 @@ package simulator.factories;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import simulator.misc.Utils;
 import simulator.model.Animal;
 import simulator.model.Wolf;
 import simulator.model.SelectionStrategy;
-import simulator.util.Vector2D;
+import simulator.misc.Vector2D;
 
 public class WolfBuilder extends Builder<Animal> {
 
     Factory<SelectionStrategy> strategyFactory;
 
     public WolfBuilder(Factory<SelectionStrategy> strategyFactory) {
-        super("Wolf","Create a wolf")
+        super("Wolf","Create a wolf");
         this.strategyFactory = strategyFactory;
     }
 
     @Override
     public void fillInData(JSONObject o) {
-        o.put("mate_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)")
-        o.put("hunt_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)")
+        o.put("mate_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)");
+        o.put("hunt_strategy","SelectionStrategy:(SelectFirst, SelectClosest, SelectYoungest)");
 
         JSONObject pos = new JSONObject();
         pos.put("x_range","double, double :(the x range of the wolf)");
@@ -29,7 +30,7 @@ public class WolfBuilder extends Builder<Animal> {
 
     @Override
     public Animal createInstance(JSONObject data) {
-        SelectionStrategy mate = new sumulator.model.SelectFirst();
+        SelectionStrategy mate = new simulator.model.SelectFirst();
         if(data.has("mate_strategy")){
             mate = strategyFactory.createInstance(data.getJSONObject("mate_strategy"));
         }

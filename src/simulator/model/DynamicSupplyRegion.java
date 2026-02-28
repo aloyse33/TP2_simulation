@@ -27,7 +27,7 @@ public class DynamicSupplyRegion extends Region {
     }
 
     @Override
-    double getFood(AnimalInfo a, double dt) {
+    public double getFood(AnimalInfo a, double dt) {
         if (a.getDiet().equals(Diet.CARNIVORE)) {
             return 0.0;
         } else {
@@ -47,7 +47,7 @@ public class DynamicSupplyRegion extends Region {
     }
 
     @Override
-    void update(double dt) {
+    public void update(double dt) {
         if (Utils.RAND.nextDouble() < 0.5) {
             food += growthFactor * dt;
         }

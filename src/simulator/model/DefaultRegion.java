@@ -7,7 +7,7 @@ public class DefaultRegion extends Region {
     static final double FOOD_SHORTAGE_EXP_HERBS = 2.0;
 
     @Override
-    double getFood(AnimalInfo a, double dt) {
+    public double getFood(AnimalInfo a, double dt) {
         if (a.getDiet().equals(Diet.CARNIVORE)) {
             return 0.0;
         } else {
@@ -21,5 +21,9 @@ public class DefaultRegion extends Region {
                 dt
             );
         }
+    }
+
+    @Override
+    public void update(double dt) {
     }
 }

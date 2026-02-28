@@ -5,6 +5,8 @@ import org.json.JSONObject;
 import simulator.misc.Vector2D;
 import simulator.misc.Utils;
 
+import java.util.List;
+
 public abstract class Animal implements Entity,AnimalInfo{
 
     // Constants
@@ -42,7 +44,8 @@ public abstract class Animal implements Entity,AnimalInfo{
 
 
         if(pos == null){
-            this.pos = init(regionMngr);
+            // TODO
+            // this.pos = init(regionMngr);
         }else{
             this.pos = pos;
         }
@@ -139,10 +142,10 @@ public abstract class Animal implements Entity,AnimalInfo{
         if (pos == null){
             pos = new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
         }else{
-            while(pos.getX() >= regionMngr.getWidth()) pos = pos.minus(Vector2D(regionMngr.getWidth(),0));
-            while(pos.getX() < 0) pos = pos.plus(Vector2D(regionMngr.getWidth(),0));
-            while(pos.getY() >=regionMngr.getHeight()) pos = pos.minus(Vector2D(0,regionMngr.getHeight()));
-            while(pos.getY() < 0) pos = pos.plus(Vector2D(0,regionMngr.getHeight()));
+            while(pos.getX() >= regionMngr.getWidth()) pos = pos.minus(new Vector2D(regionMngr.getWidth(),0));
+            while(pos.getX() < 0) pos = pos.plus(new Vector2D(regionMngr.getWidth(),0));
+            while(pos.getY() >=regionMngr.getHeight()) pos = pos.minus(new Vector2D(0,regionMngr.getHeight()));
+            while(pos.getY() < 0) pos = pos.plus(new Vector2D(0,regionMngr.getHeight()));
         }
 
         dest =  new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
@@ -162,7 +165,7 @@ public abstract class Animal implements Entity,AnimalInfo{
     abstract protected void setMateStateAction();
     abstract protected void setHungerStateAction();
     abstract protected void setDangerStateAction();
-    abstract protected void setDeadStateAction();
+    abstract protected void setDeathStateAction();
 
     protected void setState(State state){
         this.state = state;
@@ -180,8 +183,64 @@ public abstract class Animal implements Entity,AnimalInfo{
                 setDangerStateAction();
                 break;
             case DEAD:
-                setDeadStateAction();
+                setDeathStateAction();
                 break;
+        }
+    }
+
+    protected void doNormalAction(double dt, double energy, double desire) {
+        if (pos.distanceTo(dest) < 8.0) {
+            dest = new Vector2D(
+                    Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
+                    Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
+            );
+        }
+
+        //Set the position
+        move(speed * dt * Math.exp((energy - 100.0) * 0.007));
+        //Set the age
+        Addage(dt);
+
+        //Set the energy
+        Addenergy(energy, dt);
+
+        //Set the desire
+        Adddesire(desire, dt);
+    }
+
+
+    protected void Setdesire(double n) {
+        desire = n;
+    }
+
+    protected void Addage(double age) {
+        this.age += age;
+    }
+
+    protected void Addenergy(double n, double dt) {
+        energy += n * dt;
+        if (energy < 0) {
+            energy = 0;
+        }
+        if (energy > 100) {
+            energy = 100;
+        }
+    }
+
+    protected void Adddesire(double n, double dt) {
+        desire += n * dt;
+        if (desire < 0) {
+            desire = 0;
+        }
+        if (desire > 100) {
+            desire = 100;
+        }
+    }
+
+    protected void askForFood(double dt) {
+        if (state != State.DEAD) {
+            energy += regionMngr.getFood(this, dt);
+            energy = Math.max(0.0, Math.min(MAX_ENERGY, energy));
         }
     }
 

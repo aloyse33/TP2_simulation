@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import org.json.JSONObject;
+import simulator.factories.Factory;
 
 public class Simulator implements JSONable {
 

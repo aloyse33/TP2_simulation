@@ -47,6 +47,10 @@ public class Main {
 	private static String inFile = null;
 	private static ExecMode mode = ExecMode.BATCH;
 
+	private static Double deltaTime = 0.03;
+	private static String outFile = null;
+	private static Boolean simpleViewer = false;
+
 	private static void parseArgs(String[] args) {
 
 		// define the valid command line options
@@ -61,6 +65,9 @@ public class Main {
 			parseHelpOption(line, cmdLineOptions);
 			parseInFileOption(line);
 			parseTimeOption(line);
+			parseDeltaTimeOption(line);
+			parseOutputOption(line);
+			parseSimpleViewerOption(line);
 
 			// if there are some remaining arguments, then something wrong is
 			// provided in the command line!
@@ -83,11 +90,29 @@ public class Main {
 	private static Options buildOptions() {
 		Options cmdLineOptions = new Options();
 
+		// delta time
+		cmdLineOptions.addOption(Option.builder("dt").longOpt("delta-time").hasArg()
+				.desc("A double representing actual time, in seconds, per simulation step. Default value: 0.03.")
+				.build()
+		);
+
 		// help
 		cmdLineOptions.addOption(Option.builder("h").longOpt("help").desc("Print this message.").build());
 
 		// input file
 		cmdLineOptions.addOption(Option.builder("i").longOpt("input").hasArg().desc("A configuration file.").build());
+
+		// output
+		cmdLineOptions.addOption(Option.builder("o").longOpt("output").hasArg()
+				.desc("Output file, where output is written.")
+				.build()
+		);
+
+		// simple viewer
+		cmdLineOptions.addOption(Option.builder("sv").longOpt("simple-viewer")
+						.desc("Show the viewer window in console mode.")
+						.build()
+		);
 
 		// steps
 		cmdLineOptions.addOption(Option.builder("t").longOpt("time").hasArg()
@@ -96,6 +121,26 @@ public class Main {
 				.build());
 
 		return cmdLineOptions;
+	}
+
+	private static void parseDeltaTimeOption(CommandLine line) throws ParseException {
+		String dt = line.getOptionValue("dt", deltaTime.toString());
+		try {
+			deltaTime = Double.parseDouble(dt);
+			if(deltaTime <= 0){
+				throw new Exception();
+			}
+		} catch (Exception e) {
+			throw new ParseException("Invalid value for delta time: " + dt);
+		}
+	}
+
+	private static void parseOutputOption(CommandLine line) {
+		outFile = line.getOptionValue("o");
+	}
+
+	private static void parseSimpleViewerOption(CommandLine line) {
+		simpleViewer = line.hasOption("sv");
 	}
 
 	private static void parseHelpOption(CommandLine line, Options cmdLineOptions) {

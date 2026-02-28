@@ -19,9 +19,9 @@ public class RegionManager implements AnimalMapView {
     private final int regionWidth;
     private final int regionHeight;
 
-    private final Region[][] region;
+    private Region[][] region;
 
-    private final Map<Animal, Region> animalRegion;
+    private Map<Animal, Region> animalRegion;
 
     public RegionManager(int cols, int rows, int width, int height) {
         this.width = width;
@@ -76,10 +76,10 @@ public class RegionManager implements AnimalMapView {
     public List<Animal> getAnimalsInRange(Animal a, Predicate<Animal> filter){
         List<Animal> animalsInView = new ArrayList<>();
 
-        int minRow = Math.max(0,(int)((a.getY()-a.getSightRange())/regionHeight));
-        int maxRow = Math.min(rows - 1,((int)(a.getY()+a.getSightRange())/regionHeight));
-        int minCol = Math.max(0,(int)((a.getX()-a.getSightRange())/regionWidth));
-        int maxCol = Math.min(cols - 1,(int)((a.getX()+a.getSightRange())/regionWidth));
+        int minRow = Math.max(0,(int)((a.getPosition().getY()-a.getSightRange())/regionHeight));
+        int maxRow = Math.min(rows - 1,((int)(a.getPosition().getY()+a.getSightRange())/regionHeight));
+        int minCol = Math.max(0,(int)((a.getPosition().getX()-a.getSightRange())/regionWidth));
+        int maxCol = Math.min(cols - 1,(int)((a.getPosition().getX()+a.getSightRange())/regionWidth));
 
         for(int i = minRow; i <= maxRow; i++){
             for(int j = minCol; j<=maxCol; j++){
@@ -91,9 +91,9 @@ public class RegionManager implements AnimalMapView {
                 }
                 }
             }
-        }
         return Collections.unmodifiableList(animalsInView);
-    }
+        }
+
 
     public void setRegion(int row, int col, Region r) {
         if (row < 0 || row >= rows || col < 0 || col >= cols) {
@@ -109,8 +109,8 @@ public class RegionManager implements AnimalMapView {
     }
 
     public void registerAnimal(Animal a) {
-        int col = Math.min(Math.max((int) (a.getX() / regionWidth), 0), cols - 1);
-        int row = Math.min(Math.max((int) (a.getY() / regionHeight), 0), rows - 1);
+        int col = Math.min(Math.max((int) (a.getPosition().getX() / regionWidth), 0), cols - 1);
+        int row = Math.min(Math.max((int) (a.getPosition().getY() / regionHeight), 0), rows - 1);
 
         Region r = region[row][col];
         r.addAnimal(a);
@@ -129,8 +129,8 @@ public class RegionManager implements AnimalMapView {
     }
 
     public void updateAnimalRegion(Animal a) {
-        int col = Math.min(Math.max((int) (a.getX() / regionWidth), 0), cols - 1);
-        int row = Math.min(Math.max((int) (a.getY() / regionHeight), 0), rows - 1);
+        int col = Math.min(Math.max((int) (a.getPosition().getX() / regionWidth), 0), cols - 1);
+        int row = Math.min(Math.max((int) (a.getPosition().getY() / regionHeight), 0), rows - 1);
 
         Region newRegion = region[row][col];
         Region oldRegion = animalRegion.get(a);
@@ -179,3 +179,4 @@ public class RegionManager implements AnimalMapView {
         return js;
     }
 }
+

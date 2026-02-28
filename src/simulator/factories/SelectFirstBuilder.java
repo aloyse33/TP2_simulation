@@ -1,11 +1,13 @@
 package simulator.factories;
 
 import org.json.JSONObject;
+import simulator.model.SelectFirst;
+import simulator.model.SelectionStrategy;
 
 public class SelectFirstBuilder extends Builder<SelectionStrategy> {
 
     public SelectFirstBuilder() {
-        super("first","Take the first animal in the list")
+        super("first","Take the first animal in the list");
     }
 
     @Override
