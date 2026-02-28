@@ -44,7 +44,8 @@ public abstract class Animal implements Entity,AnimalInfo{
 
 
         if(pos == null){
-            this.pos = init(regionMngr);
+            // TODO
+            // this.pos = init(regionMngr);
         }else{
             this.pos = pos;
         }
