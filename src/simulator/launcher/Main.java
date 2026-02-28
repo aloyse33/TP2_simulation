@@ -14,11 +14,13 @@ import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
+import simulator.control.Controller;
 import simulator.factories.*;
 import simulator.misc.Utils;
 import simulator.model.Animal;
 import simulator.model.Region;
 import simulator.model.SelectionStrategy;
+import simulator.model.Simulator;
 
 public class Main {
 
@@ -59,7 +61,7 @@ public class Main {
 
     private static  BuilderBasedFactory<Animal> animalFactory;
     private static BuilderBasedFactory<Region> regionFactory;
-    private static BuilderBasedFactory<SelectionStrategy> selectionStrategyFactory
+    private static BuilderBasedFactory<SelectionStrategy> selectionStrategyFactory;
 
     private static void parseArgs(String[] args) {
         // define the valid command line options
@@ -254,7 +256,7 @@ public class Main {
         int rows = jsonInput.getInt("rows");
         int cols = jsonInput.getInt("cols");
 
-        Simulator simulator = new Simulator(width, height, rows, cols);
+        Simulator simulator = new Simulator(width, height, rows, cols, animalFactory, regionFactory);
 
         Controller controller = new Controller(simulator);
         controller.loadData(jsonInput);
