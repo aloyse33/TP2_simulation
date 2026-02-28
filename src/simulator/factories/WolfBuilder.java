@@ -13,7 +13,7 @@ public class WolfBuilder extends Builder<Animal> {
     Factory<SelectionStrategy> strategyFactory;
 
     public WolfBuilder(Factory<SelectionStrategy> strategyFactory) {
-        super("Wolf","Create a wolf");
+        super("wolf","Create a wolf");
         this.strategyFactory = strategyFactory;
     }
 

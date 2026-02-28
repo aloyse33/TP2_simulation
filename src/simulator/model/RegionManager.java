@@ -29,6 +29,10 @@ public class RegionManager implements AnimalMapView {
         this.cols = cols;
         this.rows = rows;
 
+        if (height == 0 || width == 0){
+            throw new IllegalArgumentException("Height or width cannot be zero");
+        }
+
         this.regionWidth = width / cols;
         this.regionHeight = height / rows;
 
@@ -76,6 +80,10 @@ public class RegionManager implements AnimalMapView {
     public List<Animal> getAnimalsInRange(Animal a, Predicate<Animal> filter){
         List<Animal> animalsInView = new ArrayList<>();
 
+        if(regionHeight==0 || regionWidth==0){
+            throw new IllegalArgumentException("Height or width cannot be zero");
+        }
+
         int minRow = Math.max(0,(int)((a.getPosition().getY()-a.getSightRange())/regionHeight));
         int maxRow = Math.min(rows - 1,((int)(a.getPosition().getY()+a.getSightRange())/regionHeight));
         int minCol = Math.max(0,(int)((a.getPosition().getX()-a.getSightRange())/regionWidth));
@@ -109,6 +117,7 @@ public class RegionManager implements AnimalMapView {
     }
 
     public void registerAnimal(Animal a) {
+        a.init(this);
         int col = Math.min(Math.max((int) (a.getPosition().getX() / regionWidth), 0), cols - 1);
         int row = Math.min(Math.max((int) (a.getPosition().getY() / regionHeight), 0), rows - 1);
 
@@ -116,7 +125,6 @@ public class RegionManager implements AnimalMapView {
         r.addAnimal(a);
         animalRegion.put(a, r);
 
-        a.init(this);
     }
 
     public void unregisterAnimal(Animal a) {

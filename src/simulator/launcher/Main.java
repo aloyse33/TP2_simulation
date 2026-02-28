@@ -256,7 +256,7 @@ public class Main {
         int rows = jsonInput.getInt("rows");
         int cols = jsonInput.getInt("cols");
 
-        Simulator simulator = new Simulator(width, height, rows, cols, animalFactory, regionFactory);
+        Simulator simulator = new Simulator(cols, rows, width, height, animalFactory, regionFactory);
 
         Controller controller = new Controller(simulator);
         controller.loadData(jsonInput);

@@ -76,6 +76,13 @@ public class Controller {
         }
     }
 
+    private List<SimpleObjectViewer.ObjInfo> toAnimalsInfo(List<? extends AnimalInfo> animals) {
+        List<SimpleObjectViewer.ObjInfo> ol = new ArrayList<>(animals.size());
+        for (AnimalInfo a : animals)
+            ol.add(new SimpleObjectViewer.ObjInfo(a.getGeneticCode(), (int) a.getPosition().getX(), (int) a.getPosition().getY(),8));
+        return ol;
+    }
+
     public void run(double t, double dt, boolean sv, OutputStream out) {
         JSONObject js = new JSONObject();
         js.put("in", sim.asJSON());

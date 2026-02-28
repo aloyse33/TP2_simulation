@@ -42,13 +42,7 @@ public abstract class Animal implements Entity,AnimalInfo{
         this.diet = diet;
         this.regionMngr = null;
 
-
-        if(pos == null){
-            this.pos = new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
-            init(regionMngr);
-        }else{
-            this.pos = pos;
-        }
+        this.pos = pos;
 
         if (intspeed < 0 || sightRange < 0){
             throw new IllegalArgumentException("Speed or sightRange cannot be negative");
