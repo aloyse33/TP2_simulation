@@ -246,6 +246,31 @@ public class Main {
 
     private static void startBatchMode() throws Exception {
         InputStream is = new FileInputStream(new File(inFile));
+
+        JSONObject jsonInput = loadJSONFile(is);
+
+        int width = jsonInput.getInt("width");
+        int height = jsonInput.getInt("height");
+        int rows = jsonInput.getInt("rows");
+        int cols = jsonInput.getInt("cols");
+
+        Simulator simulator = new Simulator(width, height, rows, cols);
+
+        Controller controller = new Controller(simulator);
+        controller.loadData(jsonInput);
+
+        java.io.OutputStream out = null;
+            if (outFile != null) {
+                out = new java.io.FileOutputStream(new File(outFile));
+            } else {
+                out = System.out;//console by default
+            }
+
+        controller.run(time,deltaTime,simpleViewer,out);
+
+        if(outFile != null){
+            out.close();
+        }
     }
 
     private static void startGUIMode() throws Exception {
