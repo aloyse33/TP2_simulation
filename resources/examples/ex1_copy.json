@@ -1,0 +1,22 @@
+{
+  "width": 800,
+  "height": 600,
+  "cols": 20,
+  "rows": 15,
+  "animals": [
+    {
+      "amount": 20,
+      "spec": {
+        "type": "sheep",
+        "data": {}
+      }
+    },
+    {
+      "amount": 10,
+      "spec": {
+        "type": "wolf",
+        "data": {}
+      }
+    }
+  ]
+}

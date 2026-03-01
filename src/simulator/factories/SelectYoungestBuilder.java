@@ -6,8 +6,9 @@ import simulator.model.SelectionStrategy;
 
 public class SelectYoungestBuilder extends Builder<SelectionStrategy> {
 
+    //Constructor
     public SelectYoungestBuilder() {
-        super("youngest","Take the youngest animal in the list");
+        super("youngest", "Take the youngest animal in the list");
     }
 
     @Override

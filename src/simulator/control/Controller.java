@@ -16,6 +16,7 @@ public class Controller {
 
     private Simulator sim;
 
+    //Constructor
     public Controller(Simulator sim) {
         this.sim = sim;
     }
@@ -76,10 +77,20 @@ public class Controller {
         }
     }
 
-    private List<SimpleObjectViewer.ObjInfo> toAnimalsInfo(List<? extends AnimalInfo> animals) {
+    //From SimpleObjectViewer class
+    private List<SimpleObjectViewer.ObjInfo> toAnimalsInfo(
+        List<? extends AnimalInfo> animals
+    ) {
         List<SimpleObjectViewer.ObjInfo> ol = new ArrayList<>(animals.size());
         for (AnimalInfo a : animals)
-            ol.add(new SimpleObjectViewer.ObjInfo(a.getGeneticCode(), (int) a.getPosition().getX(), (int) a.getPosition().getY(),8));
+            ol.add(
+                new SimpleObjectViewer.ObjInfo(
+                    a.getGeneticCode(),
+                    (int) a.getPosition().getX(),
+                    (int) a.getPosition().getY(),
+                    8
+                )
+            );
         return ol;
     }
 
@@ -112,5 +123,4 @@ public class Controller {
         PrintStream p = new PrintStream(out);
         p.println(js.toString());
     }
-
 }

@@ -10,6 +10,7 @@ public abstract class Region implements Entity, FoodSupplier, RegionInfo {
 
     protected List<Animal> animalslist;
 
+    //Constructor
     public Region() {
         this.animalslist = new ArrayList<Animal>();
     }

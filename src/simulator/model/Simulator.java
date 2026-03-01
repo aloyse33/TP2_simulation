@@ -15,6 +15,7 @@ public class Simulator implements JSONable {
     private List<Animal> animalsList;
     private double time;
 
+    //Constructor
     public Simulator(
         int cols,
         int rows,
@@ -30,10 +31,12 @@ public class Simulator implements JSONable {
         time = 0.0;
     }
 
+    //region setter without json
     private void setRegion(int row, int col, Region r) {
         regionManager.setRegion(row, col, r);
     }
 
+    //region setter with json
     public void setRegion(int row, int col, JSONObject rJson) {
         if (rJson == null) {
             throw new IllegalArgumentException("rJson cannot be null");
@@ -42,6 +45,7 @@ public class Simulator implements JSONable {
         setRegion(row, col, R);
     }
 
+    //add a animal to thr simulation without json
     private void addAnimal(Animal a) {
         if (a == null) {
             throw new IllegalArgumentException("animal not define");
@@ -50,6 +54,7 @@ public class Simulator implements JSONable {
         regionManager.registerAnimal(a);
     }
 
+    //add a animal to thr simulation with json
     public void addAnimal(JSONObject aJson) {
         if (aJson == null) {
             throw new IllegalArgumentException("aJson cannot be null");

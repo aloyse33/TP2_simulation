@@ -13,6 +13,7 @@ public class DynamicSupplyRegion extends Region {
     private double food;
     private double growthFactor;
 
+    //Constructor
     public DynamicSupplyRegion(double food, double growthFactor) {
         if (food < 0) {
             throw new IllegalArgumentException("Food cannot be negative");

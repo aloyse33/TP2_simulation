@@ -1,15 +1,14 @@
 package simulator.factories;
 
 import java.util.*;
-
 import org.json.JSONObject;
-
 
 public class BuilderBasedFactory<T> implements Factory<T> {
 
     private Map<String, Builder<T>> builders;
     private List<JSONObject> buildersInfo;
 
+    //Constructor
     public BuilderBasedFactory() {
         // Create a HashMap for builders, and a LinkedList buildersInfo
         builders = new HashMap<String, Builder<T>>();
@@ -44,15 +43,17 @@ public class BuilderBasedFactory<T> implements Factory<T> {
         //   info.has("data") ? info.getJSONObject("data") : new JSONObject()
 
         String type = info.getString("type");
-        if(type == null){
+        if (type == null) {
             throw new IllegalArgumentException("the type cannot be null");
         }
 
         Builder<T> rightbuilder = builders.get(type);
-        if(rightbuilder != null){
-            JSONObject data = info.has("data") ? info.getJSONObject("data") : new JSONObject();
+        if (rightbuilder != null) {
+            JSONObject data = info.has("data")
+                ? info.getJSONObject("data")
+                : new JSONObject();
             T object = rightbuilder.createInstance(data);
-            if(object != null){
+            if (object != null) {
                 return object;
             }
         }

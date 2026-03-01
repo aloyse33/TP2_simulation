@@ -6,8 +6,9 @@ import simulator.model.SelectionStrategy;
 
 public class SelectFirstBuilder extends Builder<SelectionStrategy> {
 
+    //Constructor
     public SelectFirstBuilder() {
-        super("first","Take the first animal in the list");
+        super("first", "Take the first animal in the list");
     }
 
     @Override

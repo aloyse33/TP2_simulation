@@ -2,12 +2,12 @@ package simulator.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.function.Predicate;
 
 public class RegionManager implements AnimalMapView {
 
@@ -23,14 +23,17 @@ public class RegionManager implements AnimalMapView {
 
     private Map<Animal, Region> animalRegion;
 
+    //Constructor
     public RegionManager(int cols, int rows, int width, int height) {
         this.width = width;
         this.height = height;
         this.cols = cols;
         this.rows = rows;
 
-        if (height == 0 || width == 0){
-            throw new IllegalArgumentException("Height or width cannot be zero");
+        if (height == 0 || width == 0) {
+            throw new IllegalArgumentException(
+                "Height or width cannot be zero"
+            );
         }
 
         this.regionWidth = width / cols;
@@ -77,31 +80,44 @@ public class RegionManager implements AnimalMapView {
     }
 
     @Override
-    public List<Animal> getAnimalsInRange(Animal a, Predicate<Animal> filter){
+    public List<Animal> getAnimalsInRange(Animal a, Predicate<Animal> filter) {
         List<Animal> animalsInView = new ArrayList<>();
 
-        if(regionHeight==0 || regionWidth==0){
-            throw new IllegalArgumentException("Height or width cannot be zero");
+        if (regionHeight == 0 || regionWidth == 0) {
+            throw new IllegalArgumentException(
+                "Height or width cannot be zero"
+            );
         }
 
-        int minRow = Math.max(0,(int)((a.getPosition().getY()-a.getSightRange())/regionHeight));
-        int maxRow = Math.min(rows - 1,((int)(a.getPosition().getY()+a.getSightRange())/regionHeight));
-        int minCol = Math.max(0,(int)((a.getPosition().getX()-a.getSightRange())/regionWidth));
-        int maxCol = Math.min(cols - 1,(int)((a.getPosition().getX()+a.getSightRange())/regionWidth));
+        int minRow = Math.max(
+            0,
+            (int) ((a.getPosition().getY() - a.getSightRange()) / regionHeight)
+        );
+        int maxRow = Math.min(
+            rows - 1,
+            ((int) (a.getPosition().getY() + a.getSightRange()) / regionHeight)
+        );
+        int minCol = Math.max(
+            0,
+            (int) ((a.getPosition().getX() - a.getSightRange()) / regionWidth)
+        );
+        int maxCol = Math.min(
+            cols - 1,
+            (int) ((a.getPosition().getX() + a.getSightRange()) / regionWidth)
+        );
 
-        for(int i = minRow; i <= maxRow; i++){
-            for(int j = minCol; j<=maxCol; j++){
+        for (int i = minRow; i <= maxRow; i++) {
+            for (int j = minCol; j <= maxCol; j++) {
                 Region r = region[i][j];
-                for(Animal animalInr : r.getAnimals()){
-                    if(animalInr != a && filter.test(animalInr)){
+                for (Animal animalInr : r.getAnimals()) {
+                    if (animalInr != a && filter.test(animalInr)) {
                         animalsInView.add(animalInr);
                     }
                 }
-                }
             }
-        return Collections.unmodifiableList(animalsInView);
         }
-
+        return Collections.unmodifiableList(animalsInView);
+    }
 
     public void setRegion(int row, int col, Region r) {
         if (row < 0 || row >= rows || col < 0 || col >= cols) {
@@ -118,13 +134,18 @@ public class RegionManager implements AnimalMapView {
 
     public void registerAnimal(Animal a) {
         a.init(this);
-        int col = Math.min(Math.max((int) (a.getPosition().getX() / regionWidth), 0), cols - 1);
-        int row = Math.min(Math.max((int) (a.getPosition().getY() / regionHeight), 0), rows - 1);
+        int col = Math.min(
+            Math.max((int) (a.getPosition().getX() / regionWidth), 0),
+            cols - 1
+        );
+        int row = Math.min(
+            Math.max((int) (a.getPosition().getY() / regionHeight), 0),
+            rows - 1
+        );
 
         Region r = region[row][col];
         r.addAnimal(a);
         animalRegion.put(a, r);
-
     }
 
     public void unregisterAnimal(Animal a) {
@@ -137,8 +158,14 @@ public class RegionManager implements AnimalMapView {
     }
 
     public void updateAnimalRegion(Animal a) {
-        int col = Math.min(Math.max((int) (a.getPosition().getX() / regionWidth), 0), cols - 1);
-        int row = Math.min(Math.max((int) (a.getPosition().getY() / regionHeight), 0), rows - 1);
+        int col = Math.min(
+            Math.max((int) (a.getPosition().getX() / regionWidth), 0),
+            cols - 1
+        );
+        int row = Math.min(
+            Math.max((int) (a.getPosition().getY() / regionHeight), 0),
+            rows - 1
+        );
 
         Region newRegion = region[row][col];
         Region oldRegion = animalRegion.get(a);
@@ -153,13 +180,13 @@ public class RegionManager implements AnimalMapView {
     @Override
     public double getFood(AnimalInfo a, double dt) {
         Region r = animalRegion.get(a);
-        if(r == null){
+        if (r == null) {
             throw new IllegalArgumentException("region is null in getfood()");
         }
-        return r.getFood(a,dt);
+        return r.getFood(a, dt);
     }
 
-    public void updateAllRegions(double dt){
+    public void updateAllRegions(double dt) {
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 region[i][j].update(dt);
@@ -168,7 +195,7 @@ public class RegionManager implements AnimalMapView {
     }
 
     @Override
-    public JSONObject asJSON(){
+    public JSONObject asJSON() {
         JSONObject js = new JSONObject();
 
         //we put the regions into the json file
@@ -179,7 +206,7 @@ public class RegionManager implements AnimalMapView {
                 JSONObject jregion = new JSONObject();
                 jregion.put("row", i);
                 jregion.put("col", j);
-                jregion.put("data",region[i][j].asJSON());
+                jregion.put("data", region[i][j].asJSON());
                 r_arry.put(jregion);
             }
         }
@@ -187,4 +214,3 @@ public class RegionManager implements AnimalMapView {
         return js;
     }
 }
-

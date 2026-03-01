@@ -1,22 +1,21 @@
 package simulator.model;
 
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import simulator.misc.Vector2D;
 import simulator.misc.Utils;
+import simulator.misc.Vector2D;
 
-import java.util.List;
-
-public abstract class Animal implements Entity,AnimalInfo{
+public abstract class Animal implements Entity, AnimalInfo {
 
     // Constants
-    final static double INIT_ENERGY = 100.0;
-    final static double MUTATION_TOLERANCE = 0.2;
-    final static double NEARBY_FACTOR = 60.0;
-    final static double COLLISION_RANGE = 8;
-    final static double HUNGER_DECAY_EXP_FACTOR = 0.007;
-    final static double MAX_ENERGY = 100.0;
-    final static double MAX_DESIRE = 100.0;
+    static final double INIT_ENERGY = 100.0;
+    static final double MUTATION_TOLERANCE = 0.2;
+    static final double NEARBY_FACTOR = 60.0;
+    static final double COLLISION_RANGE = 8;
+    static final double HUNGER_DECAY_EXP_FACTOR = 0.007;
+    static final double MAX_ENERGY = 100.0;
+    static final double MAX_DESIRE = 100.0;
 
     protected String geneticCode;
     protected Diet diet;
@@ -33,8 +32,16 @@ public abstract class Animal implements Entity,AnimalInfo{
     protected AnimalMapView regionMngr;
     protected SelectionStrategy mateStrategy;
 
-    protected Animal(String geneticCode, Diet diet, double sightRange, double intspeed, SelectionStrategy mateStrategy, Vector2D pos) {
-        if (geneticCode.isEmpty()){
+    //Constructor
+    protected Animal(
+        String geneticCode,
+        Diet diet,
+        double sightRange,
+        double intspeed,
+        SelectionStrategy mateStrategy,
+        Vector2D pos
+    ) {
+        if (geneticCode.isEmpty()) {
             throw new IllegalArgumentException("Genetic code cannot be empty");
         }
         this.geneticCode = geneticCode;
@@ -44,13 +51,15 @@ public abstract class Animal implements Entity,AnimalInfo{
 
         this.pos = pos;
 
-        if (intspeed < 0 || sightRange < 0){
-            throw new IllegalArgumentException("Speed or sightRange cannot be negative");
+        if (intspeed < 0 || sightRange < 0) {
+            throw new IllegalArgumentException(
+                "Speed or sightRange cannot be negative"
+            );
         }
-        this.speed = Utils.getRandomizedParameter(intspeed,0.1);
+        this.speed = Utils.getRandomizedParameter(intspeed, 0.1);
         this.sightRange = sightRange;
 
-        if (mateStrategy == null){
+        if (mateStrategy == null) {
             throw new IllegalArgumentException("Mate strategy cannot be null");
         }
         this.mateStrategy = mateStrategy;
@@ -63,6 +72,7 @@ public abstract class Animal implements Entity,AnimalInfo{
         this.baby = null;
     }
 
+    //Constructor for baby
     protected Animal(Animal p1, Animal p2) {
         this.dest = null;
         this.mateTarget = null;
@@ -74,96 +84,125 @@ public abstract class Animal implements Entity,AnimalInfo{
         this.diet = p1.diet;
         this.mateStrategy = p2.mateStrategy;
         this.energy = (p1.energy + p2.energy) / 2;
-        this.pos = p1.getPosition().plus(Vector2D.get_random_vector(-1,1).scale(60.0*(Utils.RAND.nextGaussian()+1)));
-        this.sightRange = Utils.getRandomizedParameter((p1.getSightRange() + p2.getSightRange())/2,0.2);
-        this.speed = Utils.getRandomizedParameter((p1.getSpeed() + p2.getSpeed())/2,0.2);
-
+        this.pos = p1
+            .getPosition()
+            .plus(
+                Vector2D.get_random_vector(-1, 1).scale(
+                    60.0 * (Utils.RAND.nextGaussian() + 1)
+                )
+            );
+        this.sightRange = Utils.getRandomizedParameter(
+            (p1.getSightRange() + p2.getSightRange()) / 2,
+            0.2
+        );
+        this.speed = Utils.getRandomizedParameter(
+            (p1.getSpeed() + p2.getSpeed()) / 2,
+            0.2
+        );
     }
 
     @Override
-    public State getState(){
+    public State getState() {
         return this.state;
     }
 
     @Override
-    public Vector2D getPosition(){
+    public Vector2D getPosition() {
         return this.pos;
     }
 
     @Override
-    public String getGeneticCode(){
+    public String getGeneticCode() {
         return this.geneticCode;
     }
 
     @Override
-    public Diet getDiet(){
+    public Diet getDiet() {
         return this.diet;
     }
 
     @Override
-    public double getSpeed(){
+    public double getSpeed() {
         return this.speed;
     }
 
     @Override
-    public double getSightRange(){
+    public double getSightRange() {
         return this.sightRange;
     }
 
     @Override
-    public double getEnergy(){
+    public double getEnergy() {
         return this.energy;
     }
 
     @Override
-    public double getAge(){
+    public double getAge() {
         return this.age;
     }
 
     @Override
-    public Vector2D getDestination(){
+    public Vector2D getDestination() {
         return this.dest;
     }
 
     @Override
-    public boolean isPregnant(){
+    public boolean isPregnant() {
         return (baby != null);
     }
 
-    public void init(AnimalMapView regMngr){
+    public void init(AnimalMapView regMngr) {
         regionMngr = regMngr;
 
-        if (pos == null){
-            pos = new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
-        }else{
-            while(pos.getX() >= regionMngr.getWidth()) pos = pos.minus(new Vector2D(regionMngr.getWidth(),0));
-            while(pos.getX() < 0) pos = pos.plus(new Vector2D(regionMngr.getWidth(),0));
-            while(pos.getY() >=regionMngr.getHeight()) pos = pos.minus(new Vector2D(0,regionMngr.getHeight()));
-            while(pos.getY() < 0) pos = pos.plus(new Vector2D(0,regionMngr.getHeight()));
+        if (pos == null) {
+            pos = new Vector2D(
+                Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
+                Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
+            );
+        } else {
+            while (pos.getX() >= regionMngr.getWidth()) pos = pos.minus(
+                new Vector2D(regionMngr.getWidth(), 0)
+            );
+            while (pos.getX() < 0) pos = pos.plus(
+                new Vector2D(regionMngr.getWidth(), 0)
+            );
+            while (pos.getY() >= regionMngr.getHeight()) pos = pos.minus(
+                new Vector2D(0, regionMngr.getHeight())
+            );
+            while (pos.getY() < 0) pos = pos.plus(
+                new Vector2D(0, regionMngr.getHeight())
+            );
         }
 
-        dest =  new Vector2D(Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1), Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1));
+        dest = new Vector2D(
+            Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
+            Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
+        );
     }
 
-    public Animal deliverBaby(){
+    public Animal deliverBaby() {
         Animal newborn = baby;
         baby = null;
         return newborn;
     }
 
-    protected void move (double speed){
+    protected void move(double speed) {
         pos = pos.plus(dest.minus(pos).direction().scale(speed));
     }
 
-    abstract protected void setNormalStateAction();
-    abstract protected void setMateStateAction();
-    abstract protected void setHungerStateAction();
-    abstract protected void setDangerStateAction();
-    abstract protected void setDeathStateAction();
+    protected abstract void setNormalStateAction();
 
-    protected void setState(State state){
+    protected abstract void setMateStateAction();
+
+    protected abstract void setHungerStateAction();
+
+    protected abstract void setDangerStateAction();
+
+    protected abstract void setDeathStateAction();
+
+    protected void setState(State state) {
         this.state = state;
-        switch(state){
+        switch (state) {
             case NORMAL:
                 setNormalStateAction();
                 break;
@@ -185,8 +224,8 @@ public abstract class Animal implements Entity,AnimalInfo{
     protected void doNormalAction(double dt, double energy, double desire) {
         if (pos.distanceTo(dest) < 8.0) {
             dest = new Vector2D(
-                    Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
-                    Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
+                Utils.RAND.nextDouble() * (regionMngr.getWidth() - 1),
+                Utils.RAND.nextDouble() * (regionMngr.getHeight() - 1)
             );
         }
 
@@ -201,7 +240,6 @@ public abstract class Animal implements Entity,AnimalInfo{
         //Set the desire
         Adddesire(desire, dt);
     }
-
 
     protected void Setdesire(double n) {
         desire = n;
@@ -239,23 +277,23 @@ public abstract class Animal implements Entity,AnimalInfo{
     }
 
     @Override
-    public JSONObject asJSON(){
+    public JSONObject asJSON() {
         JSONObject js = new JSONObject();
 
         //we put the position into the json file
         JSONArray pos_arry = new JSONArray();
         pos_arry.put(pos.getX());
         pos_arry.put(pos.getY());
-        js.put("pos",pos_arry);
+        js.put("pos", pos_arry);
 
         // we put the geneticCode into the json file
-        js.put("gcode",geneticCode);
+        js.put("gcode", geneticCode);
 
         //we put the diet into the json file
-        js.put("diet",diet);
+        js.put("diet", diet);
 
         //we put the state of the animal intoo the json file
-        js.put("state",state);
+        js.put("state", state);
 
         return js;
     }

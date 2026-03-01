@@ -24,6 +24,7 @@ public class Wolf extends Animal {
     protected Animal huntTarget;
     protected SelectionStrategy huntingStrategy;
 
+    //Constructor
     public Wolf(
         SelectionStrategy mateStrategy,
         SelectionStrategy huntingStrategy,
@@ -41,6 +42,7 @@ public class Wolf extends Animal {
         huntTarget = null;
     }
 
+    //Constructor for baby
     protected Wolf(Wolf p1, Animal p2) {
         super(p1, p2);
         huntingStrategy = p1.huntingStrategy;
@@ -169,10 +171,10 @@ public class Wolf extends Animal {
         }
     }
 
-    private void doDeathAction(double dt){
-        if (age > MAX_AGE_WOLF){
+    //only the age kill the animal
+    private void doDeathAction(double dt) {
+        if (age > MAX_AGE_WOLF) {
             setState(State.DEAD);
-
         }
     }
 
@@ -188,7 +190,6 @@ public class Wolf extends Animal {
 
     @Override
     public void update(double dt) {
-
         switch (state) {
             case DEAD:
                 return;
@@ -206,15 +207,12 @@ public class Wolf extends Animal {
                 throw new IllegalArgumentException(
                     " A Wolf cannot be in danger"
                 );
-
         }
 
         doDeathAction(dt);
 
         askForFood(dt);
     }
-
-
 
     @Override
     public void setNormalStateAction() {
@@ -239,7 +237,5 @@ public class Wolf extends Animal {
     }
 
     @Override
-    protected void setDangerStateAction() {
-    }
-
+    protected void setDangerStateAction() {}
 }

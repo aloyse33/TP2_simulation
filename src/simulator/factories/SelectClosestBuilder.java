@@ -6,8 +6,9 @@ import simulator.model.SelectionStrategy;
 
 public class SelectClosestBuilder extends Builder<SelectionStrategy> {
 
+    //Constructor
     public SelectClosestBuilder() {
-        super("closest","Take the closest animal in the list");
+        super("closest", "Take the closest animal in the list");
     }
 
     @Override

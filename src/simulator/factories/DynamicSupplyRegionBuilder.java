@@ -5,16 +5,16 @@ import org.json.JSONObject;
 import simulator.model.DynamicSupplyRegion;
 import simulator.model.Region;
 
-
 public class DynamicSupplyRegionBuilder extends Builder<Region> {
 
+    //Constructor
     public DynamicSupplyRegionBuilder() {
-        super("dynamic","Create a dynamic region");
+        super("dynamic", "Create a dynamic region");
     }
 
     @Override
     public void fillInData(JSONObject o) {
-        o.put("factor","double :(the factor of the increase)");
+        o.put("factor", "double :(the factor of the increase)");
         o.put("food", "double :(food available in the region)");
     }
 
