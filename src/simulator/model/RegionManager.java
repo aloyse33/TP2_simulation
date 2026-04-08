@@ -3,11 +3,13 @@ package simulator.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import simulator.model.MapInfo;
 
 public class RegionManager implements AnimalMapView {
 
@@ -212,5 +214,29 @@ public class RegionManager implements AnimalMapView {
         }
         js.put("regions", r_arry);
         return js;
+    }
+
+    @Override
+    public Iterator<MapInfo.RegionData> iterator() {
+        return new Iterator<MapInfo.RegionData>(){
+            private int currentRow = 0;
+            private int currentCol = 0.
+
+            @Override
+            public boolean hasNext(){
+                return currentRow < rows;
+            }
+            @Override
+            public MapInfo.RegionData next(){
+                Region currentRegion = region[currentRow][currentCol];
+                MapInfo.RegionData data = new MapInfo.RegionData(currentRow, currentCol, currentRegion);
+                currentCol++;
+                if (currentCol>= cols){
+                    currentCol = 0;
+                    currentRow++;
+                }
+                return data;
+            }
+        };
     }
 }

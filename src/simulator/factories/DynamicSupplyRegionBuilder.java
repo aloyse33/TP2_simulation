@@ -14,8 +14,8 @@ public class DynamicSupplyRegionBuilder extends Builder<Region> {
 
     @Override
     public void fillInData(JSONObject o) {
-        o.put("factor", "double :(the factor of the increase)");
-        o.put("food", "double :(food available in the region)");
+        o.put("factor", "food increase factor (optional, default 2.0)");
+        o.put("food", "initial amount of food (optional, default 100.0)");
     }
 
     @Override

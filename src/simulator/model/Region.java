@@ -27,6 +27,10 @@ public abstract class Region implements Entity, FoodSupplier, RegionInfo {
         return Collections.unmodifiableList(animalslist);
     }
 
+    public List<AnimalInfo> getAnimalsInfo() {
+        return new ArrayList<>(animalslist); // You can use Collections.unmodifiableList(animals);
+    } //because List<Animal> != List<AnimalInfo> even if Animal implement AnimalInfo
+
     protected double nb_herbivores() {
         double count = 0;
         for (Animal animal : animalslist) {

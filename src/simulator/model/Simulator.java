@@ -1,19 +1,26 @@
 package simulator.model;
 
+import java.sql.RowId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import org.json.JSONObject;
 import simulator.factories.Factory;
+import simulator.model.Animal;
+import simulator.model.AnimalInfo;
+import simulator.model.EcoSysObserver;
+import simulator.model.RegionInfo;
 
-public class Simulator implements JSONable {
+public class Simulator implements JSONable, Observable<EcoSysObserver> {
 
     private Factory<Animal> animalsFactory;
     private Factory<Region> regionsFactory;
     private RegionManager regionManager;
     private List<Animal> animalsList;
     private double time;
+
+    private List<EcoSysObserver> observers;
 
     //Constructor
     public Simulator(
@@ -29,11 +36,21 @@ public class Simulator implements JSONable {
         this.regionManager = new RegionManager(cols, rows, width, height);
         this.animalsList = new ArrayList();
         time = 0.0;
+        this.observers = new ArrayList<>();
+        notifyRegister();
+    }
+
+    public void reset(int cols, int rows, int width, int height) {
+        this.animalsList = new ArrayList<>();
+        this.regionManager = new RegionManager(cols, rows, width, height);
+        time = 0.0;
+        notifyReset();
     }
 
     //region setter without json
     private void setRegion(int row, int col, Region r) {
         regionManager.setRegion(row, col, r);
+        notifyRegionSet(col, row, r);
     }
 
     //region setter with json
@@ -52,6 +69,7 @@ public class Simulator implements JSONable {
         }
         animalsList.add(a);
         regionManager.registerAnimal(a);
+        notifyAnimalAdded(a);
     }
 
     //add a animal to thr simulation with json
@@ -105,6 +123,7 @@ public class Simulator implements JSONable {
         for (Animal b : baby) {
             addAnimal(b);
         }
+        notifyAdvance(dt);
     }
 
     public JSONObject asJSON() {
@@ -112,5 +131,52 @@ public class Simulator implements JSONable {
         js.put("time", this.time);
         js.put("state", regionManager.asJSON());
         return js;
+    }
+
+    @Override
+    public void addObserver(EcoSysObserver obs) {
+        if (obs != null && !observers.contains(obs)) {
+            observers.add(obs);
+        }
+    }
+
+    @Override
+    public void removeObserver(EcoSysObserver obs) {
+        observers.remove(obs);
+    }
+
+    private List<AnimalInfo> getAnimalsInfo() {
+        return new ArrayList<>(animalsList);
+    }
+
+    private void notifyRegister() {
+        for (EcoSysObserver obs : observers) {
+            obs.onRegister(time, regionManager, getAnimalsInfo());
+        }
+    }
+
+    private void notifyReset() {
+        for (EcoSysObserver obs : observers) {
+            obs.onReset(time, regionManager, getAnimalsInfo());
+        }
+    }
+
+    private void notifyAnimalAdded(Animal a) {
+        for (EcoSysObserver obs : observers) {
+            obs.onAnimalAdded(time, regionManager, getAnimalsInfo(), a);
+        }
+    }
+
+    private void notifyRegionSet(int col, int row, Region r) {
+        RegionInfo ri = r;
+        for (EcoSysObserver obs : observers) {
+            obs.onRegionSet(row, col, regionManager, ri);
+        }
+    }
+
+    private void notifyAdvance(double dt) {
+        for (EcoSysObserver obs : observers) {
+            obs.onAdvance(time, regionManager, getAnimalsInfo(), dt);
+        }
     }
 }

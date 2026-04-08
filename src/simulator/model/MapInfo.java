@@ -1,6 +1,8 @@
 package simulator.model;
 
 public interface MapInfo extends JSONable {
+    public record RegionData(int row, int col, RegionInfo r) {}
+
     public int getCols();
     public int getRows();
     public int getWidth();

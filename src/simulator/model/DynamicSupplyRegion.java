@@ -53,4 +53,9 @@ public class DynamicSupplyRegion extends Region {
             food += growthFactor * dt;
         }
     }
+
+    @Override
+    public String toString() {
+        return "DynamicSupplyRegion (food = " + food + ")";
+    }
 }
