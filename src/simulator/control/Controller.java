@@ -23,29 +23,8 @@ public class Controller {
 
     public void loadData(JSONObject data) {
         if (data.has("regions")) {
-            // initialize the region factory
-            List<Builder<Region>> regionBuilders = new ArrayList<>();
-            regionBuilders.add(new DefaultRegionBuilder());
-            regionBuilders.add(new DynamicSupplyRegionBuilder());
-            Factory<Region> regionFactory = new BuilderBasedFactory<Region>(
-                regionBuilders
-            );
             JSONArray regions = data.getJSONArray("regions");
-            for (int k = 0; k < regions.length(); k++) {
-                JSONObject region = regions.getJSONObject(k);
-                JSONArray row = region.getJSONArray("row");
-                JSONArray col = region.getJSONArray("col");
-                int rf = row.getInt(0);
-                int rt = row.getInt(1);
-                int cf = col.getInt(0);
-                int ct = row.getInt(1);
-                JSONObject o = region.getJSONObject("spec");
-                for (int i = rf; i <= rt; i++) {
-                    for (int j = cf; j <= ct; j++) {
-                        sim.setRegion(i, j, o);
-                    }
-                }
-            }
+            loadRegion(regions);
         }
         // initialize the strategies factory
         List<Builder<SelectionStrategy>> selectionStrategyBuilders =
@@ -65,14 +44,15 @@ public class Controller {
         Factory<Animal> animalFactory = new BuilderBasedFactory<Animal>(
             animalBuilders
         );
-
-        JSONArray animals = data.getJSONArray("animals");
-        for (int j = 0; j < animals.length(); j++) {
-            JSONObject animal = animals.getJSONObject(j);
-            int n = animal.getInt("amount");
-            JSONObject o = animal.getJSONObject("spec");
-            for (int i = 0; i < n; i++) {
-                sim.addAnimal(o);
+        if (data.has("animals")) {
+            JSONArray animals = data.getJSONArray("animals");
+            for (int j = 0; j < animals.length(); j++) {
+                JSONObject animal = animals.getJSONObject(j);
+                int n = animal.getInt("amount");
+                JSONObject o = animal.getJSONObject("spec");
+                for (int i = 0; i < n; i++) {
+                    sim.addAnimal(o);
+                }
             }
         }
     }
@@ -122,5 +102,45 @@ public class Controller {
         if (sv) view.close();
         PrintStream p = new PrintStream(out);
         p.println(js.toString());
+    }
+
+    public void reset(int cols, int rows, int width, int height) {
+        sim.reset(cols, rows, width, height);
+    }
+
+    private void loadRegion(JSONArray regions) {
+        for (int k = 0; k < regions.length(); k++) {
+            JSONObject region = regions.getJSONObject(k);
+            JSONArray row = region.getJSONArray("row");
+            JSONArray col = region.getJSONArray("col");
+            int rf = row.getInt(0);
+            int rt = row.getInt(1);
+            int cf = col.getInt(0);
+            int ct = col.getInt(1);
+            JSONObject o = region.getJSONObject("spec");
+            for (int i = rf; i <= rt; i++) {
+                for (int j = cf; j <= ct; j++) {
+                    sim.setRegion(i, j, o);
+                }
+            }
+        }
+    }
+
+    public void setRegions(JSONObject rs) {
+        if (rs.has("regions")) {
+            loadRegion(rs.getJSONArray("regions"));
+        }
+    }
+
+    public void advance(double dt) {
+        sim.advance(dt);
+    }
+
+    public void addObserver(EcoSysObserver o) {
+        sim.addObserver(o);
+    }
+
+    public void removeObserver(EcoSysObserver o) {
+        sim.removeObserver(o);
     }
 }

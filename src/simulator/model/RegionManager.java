@@ -218,20 +218,25 @@ public class RegionManager implements AnimalMapView {
 
     @Override
     public Iterator<MapInfo.RegionData> iterator() {
-        return new Iterator<MapInfo.RegionData>(){
+        return new Iterator<MapInfo.RegionData>() {
             private int currentRow = 0;
-            private int currentCol = 0.
+            private int currentCol = 0;
 
             @Override
-            public boolean hasNext(){
+            public boolean hasNext() {
                 return currentRow < rows;
             }
+
             @Override
-            public MapInfo.RegionData next(){
+            public MapInfo.RegionData next() {
                 Region currentRegion = region[currentRow][currentCol];
-                MapInfo.RegionData data = new MapInfo.RegionData(currentRow, currentCol, currentRegion);
+                MapInfo.RegionData data = new MapInfo.RegionData(
+                    currentRow,
+                    currentCol,
+                    currentRegion
+                );
                 currentCol++;
-                if (currentCol>= cols){
+                if (currentCol >= cols) {
                     currentCol = 0;
                     currentRow++;
                 }

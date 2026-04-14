@@ -55,13 +55,15 @@ public class Main {
     private static String inFile = null;
     private static ExecMode mode = ExecMode.BATCH;
 
-    private static Double deltaTime = 0.03;
+    public static Double deltaTime = 0.03;
     private static String outFile = null;
     private static Boolean simpleViewer = false;
 
-    private static  BuilderBasedFactory<Animal> animalFactory;
-    private static BuilderBasedFactory<Region> regionFactory;
-    private static BuilderBasedFactory<SelectionStrategy> selectionStrategyFactory;
+    public static BuilderBasedFactory<Animal> animalFactory;
+    public static BuilderBasedFactory<Region> regionFactory;
+    public static BuilderBasedFactory<
+        SelectionStrategy
+    > selectionStrategyFactory;
 
     private static void parseArgs(String[] args) {
         // define the valid command line options
@@ -220,26 +222,21 @@ public class Main {
         List<Builder<Region>> regionBuilders = new ArrayList<>();
         regionBuilders.add(new DefaultRegionBuilder());
         regionBuilders.add(new DynamicSupplyRegionBuilder());
-        regionFactory = new BuilderBasedFactory<Region>(
-            regionBuilders
-        );
+        regionFactory = new BuilderBasedFactory<Region>(regionBuilders);
 
         List<Builder<SelectionStrategy>> selectionStrategyBuilders =
             new ArrayList<>();
         selectionStrategyBuilders.add(new SelectFirstBuilder());
         selectionStrategyBuilders.add(new SelectClosestBuilder());
         selectionStrategyBuilders.add(new SelectYoungestBuilder());
-        selectionStrategyFactory =
-            new BuilderBasedFactory<SelectionStrategy>(
-                selectionStrategyBuilders
-            );
+        selectionStrategyFactory = new BuilderBasedFactory<SelectionStrategy>(
+            selectionStrategyBuilders
+        );
 
         List<Builder<Animal>> animalBuilders = new ArrayList<>();
         animalBuilders.add(new WolfBuilder(selectionStrategyFactory));
         animalBuilders.add(new SheepBuilder(selectionStrategyFactory));
-        animalFactory = new BuilderBasedFactory<Animal>(
-            animalBuilders
-        );
+        animalFactory = new BuilderBasedFactory<Animal>(animalBuilders);
     }
 
     private static JSONObject loadJSONFile(InputStream in) {
@@ -256,21 +253,28 @@ public class Main {
         int rows = jsonInput.getInt("rows");
         int cols = jsonInput.getInt("cols");
 
-        Simulator simulator = new Simulator(cols, rows, width, height, animalFactory, regionFactory);
+        Simulator simulator = new Simulator(
+            cols,
+            rows,
+            width,
+            height,
+            animalFactory,
+            regionFactory
+        );
 
         Controller controller = new Controller(simulator);
         controller.loadData(jsonInput);
 
         java.io.OutputStream out = null;
-            if (outFile != null) {
-                out = new java.io.FileOutputStream(new File(outFile));
-            } else {
-                out = System.out;//console by default
-            }
+        if (outFile != null) {
+            out = new java.io.FileOutputStream(new File(outFile));
+        } else {
+            out = System.out; //console by default
+        }
 
-        controller.run(time,deltaTime,simpleViewer,out);
+        controller.run(time, deltaTime, simpleViewer, out);
 
-        if(outFile != null){
+        if (outFile != null) {
             out.close();
         }
     }
