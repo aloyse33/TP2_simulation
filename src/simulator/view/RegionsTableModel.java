@@ -5,9 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.table.AbstractTableModel;
-import simulator.model.AnimalInfo;
-import simulator.model.MapInfo;
-import simulator.model.RegionInfo;
+
+import simulator.control.Controller;
+import simulator.model.*;
 
 class RegionsTableModel extends AbstractTableModel implements EcoSysObserver {
 

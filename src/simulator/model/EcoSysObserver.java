@@ -1,5 +1,7 @@
 package simulator.model;
 
+import java.util.List;
+
 public interface EcoSysObserver {
     void onRegister(double time, MapInfo map, List<AnimalInfo> animals);
     void onReset(double time, MapInfo map, List<AnimalInfo> animals);

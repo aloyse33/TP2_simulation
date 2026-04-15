@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.table.AbstractTableModel;
+
+import simulator.control.Controller;
 import simulator.model.*;
 
 class SpeciesTableModel extends AbstractTableModel implements EcoSysObserver {
@@ -12,13 +14,13 @@ class SpeciesTableModel extends AbstractTableModel implements EcoSysObserver {
     // TODO Declare necessary fields.
     private List<String> species;
     private Map<String, int[]> data;
-    private State[] states;
+    private Animal.State[] states;
 
     SpeciesTableModel(Controller ctrl) {
         // TODO Initialize corresponding data structures.
         this.species = new ArrayList<>();
         this.data = new HashMap<>();
-        this.states = State.values();
+        this.states = Animal.State.values();
         // TODO Register the 'this' object as an observer.
         ctrl.addObserver(this);
     }

@@ -1,7 +1,9 @@
 package simulator.view;
 
-import java.awt.BorderLayout;
-import javax.swing.JPanel;
+import java.awt.*;
+import javax.swing.*;
+
+import simulator.control.Controller;
 import simulator.view.InfoTable;
 
 public class MainWindow extends JFrame {

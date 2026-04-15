@@ -99,7 +99,7 @@ public class Simulator implements JSONable, Observable<EcoSysObserver> {
 
         while (itAnimals.hasNext()) {
             Animal a = itAnimals.next();
-            if (a.getState() == State.DEAD) {
+            if (a.getState() == Animal.State.DEAD) {
                 itAnimals.remove();
                 regionManager.unregisterAnimal(a);
             }
@@ -137,6 +137,7 @@ public class Simulator implements JSONable, Observable<EcoSysObserver> {
     public void addObserver(EcoSysObserver obs) {
         if (obs != null && !observers.contains(obs)) {
             observers.add(obs);
+            obs.onRegister(time, regionManager, getAnimalsInfo());
         }
     }
 

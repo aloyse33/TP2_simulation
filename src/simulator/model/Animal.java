@@ -1,12 +1,15 @@
 package simulator.model;
 
-import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import simulator.misc.Utils;
 import simulator.misc.Vector2D;
 
 public abstract class Animal implements Entity, AnimalInfo {
+
+    public enum State {
+        NORMAL, MATE, HUNGER, DANGER, DEAD
+    }
 
     // Constants
     static final double INIT_ENERGY = 100.0;

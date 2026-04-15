@@ -1,6 +1,6 @@
 package simulator.model;
 
-enum Diet {
+public enum Diet {
     HERBIVORE,
     CARNIVORE
 }
