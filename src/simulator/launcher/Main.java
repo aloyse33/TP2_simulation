@@ -53,7 +53,7 @@ public class Main {
     //
     private static Double time = null;
     private static String inFile = null;
-    private static ExecMode mode = ExecMode.BATCH;
+    private static ExecMode mode = ExecMode.GUI;
 
     public static Double deltaTime = 0.03;
     private static String outFile = null;
@@ -76,6 +76,7 @@ public class Main {
         try {
             CommandLine line = parser.parse(cmdLineOptions, args);
             parseHelpOption(line, cmdLineOptions);
+            parseModeOption(line);
             parseInFileOption(line);
             parseTimeOption(line);
             parseDeltaTimeOption(line);
@@ -158,6 +159,17 @@ public class Main {
                 .build()
         );
 
+        //mode
+        cmdLineOptions.addOption(
+            Option.builder("m")
+                .longOpt("mode")
+                .hasArg()
+                .desc(
+                    "Execution Mode. Possible values: 'batch' or 'gui'. Default: 'gui'."
+                )
+                .build()
+        );
+
         return cmdLineOptions;
     }
 
@@ -215,6 +227,18 @@ public class Main {
             assert (time >= 0);
         } catch (Exception e) {
             throw new ParseException("Invalid value for time: " + t);
+        }
+    }
+
+    private static void parseModeOption(CommandLine line)
+        throws ParseException {
+        String m = line.getOptionValue("m", mode.getTag());
+        if (m.equalsIgnoreCase(ExecMode.BATCH.getTag())) {
+            mode = ExecMode.BATCH;
+        } else if (m.equalsIgnoreCase(ExecMode.GUI.getTag())) {
+            mode = ExecMode.GUI;
+        } else {
+            throw new ParseException("Invalide for mode: " + m);
         }
     }
 
@@ -280,9 +304,40 @@ public class Main {
     }
 
     private static void startGUIMode() throws Exception {
-        throw new UnsupportedOperationException(
-            "GUI mode is not ready yet ..."
-        );
+        Simulator simulator;
+        if (inFile != null) {
+            InputStream is = new FileInputStream(new File(inFile));
+            JSONObject jsonInput = loadJSONFile(is);
+
+            int width = jsonInput.getInt("width");
+            int height = jsonInput.getInt("height");
+            int rows = jsonInput.getInt("rows");
+            int cols = jsonInput.getInt("cols");
+
+            simulator = new Simulator(
+                cols,
+                rows,
+                width,
+                height,
+                animalFactory,
+                regionFactory
+            );
+            Controller ctrl = new Controller(simulator);
+
+            ctrl.loadData(jsonInput);
+            SwingUtilities.invokeAndWait(() -> new MainWindow(ctrl));
+        } else {
+            simulator = new Simulator(
+                20,
+                15,
+                800,
+                600,
+                animalFactory,
+                regionFactory
+            );
+            Controller ctrl = new Controller(simulator);
+            SwingUtilities.invokeAndWait(() -> new MainWindow(ctrl));
+        }
     }
 
     private static void start(String[] args) throws Exception {
