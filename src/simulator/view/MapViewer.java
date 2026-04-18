@@ -206,7 +206,7 @@ public class MapViewer extends AbstractMapViewer {
         // h: toggle help
         // s: show animals of a specific state
         if (showHelp) {
-            g.setColor(Color.BLACK);
+            g.setColor(Color.RED);
             g.drawString("h: toggle help", 10, 15);
             g.drawString("s: show animals of a specific state", 10, 30);
         }
@@ -293,7 +293,7 @@ public class MapViewer extends AbstractMapViewer {
             g.setColor(speciesInfo.color);
             int x = (int) (a.getPosition().getX());
             int y = (int) (a.getPosition().getY());
-            int size = (int) (a.getAge() / 2 + 2);
+            int size = (int) ((a.getAge() / 2) + 2);
             g.fillRoundRect(x, y, size, size, 6, 6);
         }
 
@@ -312,7 +312,11 @@ public class MapViewer extends AbstractMapViewer {
         //      Draw the time. To use only 3 decimals you can use String.format("%.3f", time).
         if (time != null) {
             g.setColor(Color.BLACK);
-            g.drawString(String.format("%.3f", time), 10, height - 30);
+            g.drawString(
+                "Time: " + String.format("%.3f", time),
+                10,
+                height - 35
+            );
         }
 
         // TODO Dibujar la información de todas la especies. Al final de la iteración
