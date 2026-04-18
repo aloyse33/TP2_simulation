@@ -146,7 +146,7 @@ class ControlPanel extends JPanel {
     }
 
     private void openViewer() {
-        new MapWindow(ctrl);
+        new MapWindow(null, ctrl);
     }
 
     private void startSimulation() {

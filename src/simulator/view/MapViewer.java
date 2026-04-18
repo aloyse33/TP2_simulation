@@ -271,8 +271,9 @@ public class MapViewer extends AbstractMapViewer {
             //      If espInfo is null, add a corresponding entry to the map. For the color
             //      use ViewUtils.getColor(a.getGeneticCode()).
             if (speciesInfo == null) {
-                speciesInfo = new SpeciesInfo();
-                speciesInfo.color = ViewUtils.getColor(a.getGeneticCode());
+                speciesInfo = new SpeciesInfo(
+                    ViewUtils.getColor(a.getGeneticCode())
+                );
                 kindsInfo.put(a.getGeneticCode(), speciesInfo);
             }
 

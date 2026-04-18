@@ -1,7 +1,15 @@
 package simulator.view;
 
+import java.awt.*;
+import java.awt.event.*;
+import java.util.List;
 import java.util.Map;
+import javax.swing.*;
 import javax.swing.SwingUtilities;
+import simulator.control.Controller;
+import simulator.model.*;
+import simulator.model.EcoSysObserver;
+import simulator.view.MainWindow;
 import simulator.view.MapViewer;
 
 class MapWindow extends JFrame implements EcoSysObserver {
@@ -37,6 +45,18 @@ class MapWindow extends JFrame implements EcoSysObserver {
                     ctrl.removeObserver(MapWindow.this);
                     dispose();
                 }
+
+                public void windowOpened(WindowEvent e) {}
+
+                public void windowClosed(WindowEvent e) {}
+
+                public void windowIconified(WindowEvent e) {}
+
+                public void windowDeiconified(WindowEvent e) {}
+
+                public void windowActivated(WindowEvent e) {}
+
+                public void windowDeactivated(WindowEvent e) {}
             }
         );
 

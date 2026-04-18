@@ -2,7 +2,6 @@ package simulator.view;
 
 import java.awt.*;
 import javax.swing.*;
-
 import simulator.control.Controller;
 import simulator.view.InfoTable;
 
@@ -26,7 +25,7 @@ public class MainWindow extends JFrame {
 
         // TODO create a StatusBar and add it to PAGE_END of mainPanel
         StatusBar statusBar = new StatusBar(ctrl);
-        mainPanel.add(statusBar, BorderLayout.LINE_END);
+        mainPanel.add(statusBar, BorderLayout.PAGE_END);
 
         // A pabel for the tables (it uses vertical BoxLayout)
         JPanel contentPanel = new JPanel();
