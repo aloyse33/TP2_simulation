@@ -65,7 +65,7 @@ class ChangeRegionsDialog extends JDialog implements EcoSysObserver {
 
         // TODO create the help text that appears at the top of the dialog and
         //      add it to the corresponding dialog panel (See the Figures section).
-        JLabel help = new JLabel("Select region type, the rows/cols interval, and provide values for the parameters in theValue column (default values are used for parameters with no value).");
+        JLabel help = new JLabel("<html>Select region type, the rows/cols interval, and provide values for the parameters <br/>in the Value column (default values are used for parameters with no value).</html>");
         helpPanel.add(help);
         // this.regionsInfo will be used to set the information in the table.
         this.regionsInfo = Main.regionFactory.getInfo();
@@ -195,7 +195,7 @@ class ChangeRegionsDialog extends JDialog implements EcoSysObserver {
         });
 
 
-        setPreferredSize(new Dimension(700, 400)); // You can use a different size.
+        setPreferredSize(new Dimension(700, 400));
         pack();
         setResizable(false);
         setVisible(false);

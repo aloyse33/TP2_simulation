@@ -300,4 +300,6 @@ public abstract class Animal implements Entity, AnimalInfo {
 
         return js;
     }
+
+
 }
