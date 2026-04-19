@@ -303,7 +303,7 @@ public class MapViewer extends AbstractMapViewer {
         //      Draw the tag of the visible state, using currState.toString(), if it is not null.
         if (currState != null) {
             g.setColor(Color.BLACK);
-            g.drawString(currState.toString(), 10, 20);
+            g.drawString(currState.toString(), 10, 50);
         }
 
         // TODO Dibujar la etiqueta del tiempo. Para escribir solo 3 decimales puede
